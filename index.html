@@ -65,6 +65,10 @@ button.ghost{border:2px solid var(--navy);background:transparent;color:var(--nav
 .bar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut);padding:4px 0;border-radius:10px}.bar button span{font-size:22px}.bar button.on{color:var(--sky);background:none}
 .fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;width:60px;height:60px;border-radius:50%;border:0;background:var(--or);color:#fff;font-size:34px;line-height:1;box-shadow:0 8px 20px rgba(247,144,20,.45);padding:0}
 .fab[hidden]{display:none}
+.bl{border-radius:18px;padding:12px 14px;margin:10px 0;border:1.5px solid var(--bd);background:var(--bg2);color:var(--t)}
+.bl.w{--bg2:#fff1b8;--bd:#f2c230;--t:#4a3500;--s:#6b5000}.bl.i{--bg2:#e4f0ff;--bd:#7aa7e6;--t:#12305c;--s:#365a8f}.bl.o{--bg2:#d9f5e1;--bd:#5dbb7b;--t:#0f3d20;--s:#2f6a45}
+.bl-h{display:flex;gap:10px;align-items:flex-start}.bl-i{font-size:20px;line-height:1.2}.bl-b{flex:1;min-width:0}.bl-t{font-weight:700;font-size:14.5px;line-height:1.3}.bl-s{font-size:13px;color:var(--s);margin-top:2px;line-height:1.4}.bl-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bl button{font-size:13px;padding:8px 12px;border-radius:12px;background:transparent;color:var(--t);border:1.5px solid var(--t)}.bl button.m{background:var(--t);color:var(--bg2)}
 .wa{background:#25d366;color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;text-decoration:none;display:inline-block}
 </style>
 </head>
@@ -85,7 +89,7 @@ const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const fd=s=>pd(s).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const BUYIN=10,COL=["#b5651d","#2e518e","#0994dc","#36a332","#7a4fd0","#d24848","#0e8f80","#c2410c"],MED=["🥇","🥈","🥉"];
-let isAd=false,isOw=false,isEd=false,AD={},uid=null,prof=null,meSet=0,asked=0,db=null,P=[],G=[],PH={},tab="home",gid=null,me=ls.get("me"),mon=null;
+let isAd=false,isOw=false,isEd=false,AD={},uid=null,prof=null,meSet=0,asked=0,db=null,P=[],G=[],PH={},tab="home",gid=null,me=ls.get("me"),mon=null,PY=[];
 const bi=g=>g.buyin>0?+g.buyin:BUYIN;
 const TABS=[["home","Início","🏠"],["rank","Ranking","🏆"],["agenda","Agenda","📅"],["players","Jogadores","👥"],["prof","Perfil","👤"]];
 const pname=id=>(P.find(p=>p.id===id)||{}).name||"?";
@@ -132,9 +136,37 @@ function settle(g){
   return out;
 }
 
+/* ---------- Avisos de pagamento (balões) ---------- */
+const vid=()=>P.some(p=>p.id===uid)?uid:null;
+const disL=()=>{try{return JSON.parse(ls.get("dis")||"[]")}catch(e){return[]}};
+function pyOk(gid,a,b,v){const py=PY.find(y=>y.id===gid+"~"+a+"~"+b);return py&&Math.abs((py.amount||0)-v)<0.005?py.status:null}
+function transfers(){return pend().map(x=>({k:x.g.id+"~"+x.a+"~"+x.b,gid:x.g.id,date:x.g.date,a:x.a,b:x.b,v:x.v,st:x.done?"confirmed":(pyOk(x.g.id,x.a,x.b,x.v)||"pending")}))}
+function bln(k,icon,title,body,acts){return`<div class="bl ${k}"><div class="bl-h"><span class="bl-i">${icon}</span><div class="bl-b"><div class="bl-t">${title}</div>${body?`<div class="bl-s">${body}</div>`:""}${acts?`<div class="bl-a">${acts}</div>`:""}</div></div></div>`}
+function payBalloons(){
+  const v=vid(),T=transfers(),d=disL();let h="";
+  const dt=t=>pd(t.date).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}),pl=id=>P.find(x=>x.id===id)||{};
+  if(v){
+    const owe=T.filter(t=>t.a===v&&(t.st==="pending"||t.st==="denied")),wait=T.filter(t=>t.a===v&&t.st==="paid"),done=T.filter(t=>t.a===v&&t.st==="confirmed"&&!d.includes(t.k)&&PY.some(y=>y.id===t.k)),chk=T.filter(t=>t.b===v&&t.st==="paid"),rec=T.filter(t=>t.b===v&&(t.st==="pending"||t.st==="denied"));
+    if(owe.length>1)h+=bln("w","💸",`Você tem ${owe.length} acertos pendentes`,`Total a pagar: ${brl(owe.reduce((s,t)=>s+t.v,0))}`);
+    owe.forEach(t=>{const r=pl(t.b),den=t.st==="denied";h+=bln("w",den?"⚠️":"💸",den?`${esc(r.name)} ainda não recebeu ${brl(t.v)}`:`Pague ${brl(t.v)} para ${esc(r.name)}`,`Jogo de ${dt(t)} · ${r.pix?"Pix: "+esc(r.pix):"Pix não cadastrado"+(r.phone?" · WhatsApp "+esc(r.phone):"")}${den?"<br>Confira o Pix e toque em Já paguei de novo.":""}`,(r.pix?`<button data-icpix="${esc(r.pix)}">Copiar Pix</button>`:"")+`<button class="m" data-ipay="${t.k}">Já paguei</button>`)});
+    wait.forEach(t=>{h+=bln("i","⏳",`Aguardando ${esc(pname(t.b))} confirmar`,`Você marcou ${brl(t.v)} como pago. O aviso já está no app dele.`,`<button data-iundo="${t.k}">Desfazer</button>`)});
+    done.forEach(t=>{h+=bln("o","✅",`${esc(pname(t.b))} confirmou seu pagamento`,`${brl(t.v)} · jogo de ${dt(t)} quitado.`,`<button data-idis="${t.k}">Ok</button>`)});
+    chk.forEach(t=>{h+=bln("w","🔔",`${esc(pname(t.a))} marcou que pagou ${brl(t.v)}`,`Jogo de ${dt(t)} · confira se o Pix chegou na sua conta.`,`<button class="m" data-icfm="${t.k}">Confirmar recebimento</button><button data-iden="${t.k}">Ainda não recebi</button>`)});
+    if(rec.length)h+=bln("i","💰",`Você tem ${brl(rec.reduce((s,t)=>s+t.v,0))} a receber`,rec.map(t=>`${esc(pname(t.a))} · ${brl(t.v)} · ${dt(t)}`).join("<br>"));
+  }
+  if(isAd){const open=T.filter(t=>t.st!=="confirmed");if(open.length)h+=bln("i","📋",`Acertos em aberto no grupo: ${open.length}`,`Total: ${brl(open.reduce((s,t)=>s+t.v,0))}${T.some(t=>t.st==="paid")?" · "+T.filter(t=>t.st==="paid").length+" aguardando confirmação":""}`)}
+  return h}
+async function setPay(k,status,msg){
+  const t=transfers().find(x=>x.k===k);if(!t)return toast("Acerto não encontrado.");
+  const ref=db.collection("pays").doc(k);
+  if(status==="delete")await ref.delete();else await ref.set({gid:t.gid,from:t.a,to:t.b,amount:t.v,status,by:uid||null,at:Date.now()});
+  if(msg)toast(msg)}
+
 /* ---------- Acertos pendentes ---------- */
 const pk=(a,b,v)=>a+"|"+b+"|"+Math.round(v*100);
-function pend(){const o=[];G.filter(g=>g.closed).forEach(g=>settle(g).forEach(([a,b,v])=>o.push({g,a,b,v,k:pk(a,b,v),done:!!(g.paid||{})[pk(a,b,v)]})));return o.sort((x,y)=>y.g.date.localeCompare(x.g.date))}
+let _pc=null,_pg=null,_pp=null,_py=null;
+function pend(){if(_pc&&_pg===G&&_pp===P&&_py===PY)return _pc;_pc=pend0();_pg=G;_pp=P;_py=PY;return _pc}
+function pend0(){const o=[];G.filter(g=>g.closed).forEach(g=>settle(g).forEach(([a,b,v])=>o.push({g,a,b,v,k:pk(a,b,v),done:!!(g.paid||{})[pk(a,b,v)]||pyOk(g.id,a,b,v)==="confirmed"})));return o.sort((x,y)=>y.g.date.localeCompare(x.g.date))}
 function pendCard(){const l=pend(),op=l.filter(x=>!x.done),dn=l.filter(x=>x.done);if(!l.length)return"";const row=x=>`<div class="pg" style="grid-template-columns:1fr auto"><span><b>${esc(pname(x.a))}</b> → <b>${esc(pname(x.b))}</b><br><small class="mut">${fd(x.g.date)}</small></span><b>${brl(x.v)}</b><div class="w" style="grid-column:1/3"><button data-pay="${x.g.id}|${x.k}" ${isAd?"":"disabled"} class="${x.done?"on":""}">${x.done?"✅ Pago · desfazer":"Marcar como pago"}</button></div></div>`;return`<h2 class="ttl">💸 Acertos pendentes${op.length?" · "+brl(op.reduce((t,x)=>t+x.v,0)):""}</h2><div class="card">${op.length?op.map(row).join(""):'<span class="mut">Nenhum acerto pendente. 🎉</span>'}${dn.length?`<details style="margin-top:8px"><summary class="mut">Histórico de acertos pagos (${dn.length})</summary>${dn.map(row).join("")}</details>`:""}</div>`}
 function gcard(){const gs=GF().filter(g=>P.some(p=>calc(g,p.id).res!==null));if(!gs.length)return"";let pot=0,bw=null,bl=null;gs.forEach(g=>P.forEach(p=>{const c=calc(g,p.id);if(c.buys>0){pot+=c.buys*bi(g);if(c.res!==null){if(!bw||c.res>bw.v)bw={v:c.res,p};if(!bl||c.res<bl.v)bl={v:c.res,p}}}}));const st=allStats().filter(x=>x.n>0),top=f=>st.slice().sort((a,b)=>f(b)-f(a))[0],nm=x=>esc(x.p.name.split(" ")[0]),b=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`,mw=top(x=>x.w),mb=top(x=>x.buys),ms=top(x=>x.bs),mr=top(x=>x.roi);return`<h2 class="ttl">📊 Estatísticas · ${mname(curM())}</h2><div class="card"><div class="row">${b("Noites",gs.length)}${b("Total em jogo",brl(pot))}${bw?b("Maior vitória",nm(bw)+" "+sg(bw.v)):""}${bl?b("Maior prejuízo",nm(bl)+" "+sg(bl.v)):""}${mw?b("Mais vitórias",nm(mw)+" · "+mw.w):""}${ms&&ms.bs>1?b("Maior sequência",nm(ms)+" · "+ms.bs):""}${mr?b("Melhor ROI",nm(mr)+" · "+mr.roi.toFixed(0)+"%"):""}${mb?b("Mais buy-ins",nm(mb)+" · "+mb.buys):""}</div></div>`}
 function champs(){const ms=months().filter(m=>m<ymd(new Date()).slice(0,7));if(!ms.length)return"";const rows=ms.map(m=>{const gs=G.filter(g=>mk(g)===m),w=P.map(p=>{let t=0,n=0;gs.forEach(g=>{const c=calc(g,p.id);if(c.buys>0&&c.res!==null){t+=c.res;n++}});return{p,t,n}}).filter(x=>x.n).sort((a,b)=>b.t-a.t)[0];return w?`<div class="row between" style="padding:6px 0"><span class="row">${av(w.p,32)}${esc(w.p.name)}</span><span class="mut">${mname(m)} ${sg(w.t)}</span></div>`:""}).join("");return rows?`<h2 class="ttl">🏆 Campeões por mês</h2><div class="card">${rows}</div>`:""}
@@ -148,7 +180,7 @@ function rHome(){
   h+=`${msel()}<h2 class="ttl">Líderes · ${mname(curM())}</h2><div class="card">${top.length?top.map((s,i)=>`<button class="lrow" data-prof="${s.p.id}"><span>${MED[i]}</span>${av(s.p,38)}<b class="grow">${esc(s.p.name)}</b>${sg(s.tot)}</button>`).join(""):'<span class="mut">O ranking aparece após o primeiro jogo.</span>'}</div>`;
   const last=[...G].sort((a,b)=>b.date.localeCompare(a.date)).find(g=>P.some(p=>calc(g,p.id).res!==null));
   if(last)h+=`<h2 class="ttl">Última noite · ${fd(last.date)}</h2><div class="card">${PH[last.id]?`<img src="${PH[last.id]}" alt="Mesa" style="width:100%;border-radius:14px;margin-bottom:8px">`:""}${P.map(p=>({p,c:calc(last,p.id)})).filter(x=>x.c.res!==null&&x.c.buys>0).sort((a,b)=>b.c.res-a.c.res).map(x=>`<div class="row between" style="padding:6px 0"><span class="row">${av(x.p,32)}${esc(x.p.name)}</span>${sg(x.c.res)}</div>`).join("")}</div>`;
-  $("#app").innerHTML=h+pendCard();
+  $("#app").innerHTML=payBalloons()+h+pendCard();
 }
 
 /* ---------- Ranking ---------- */
@@ -258,12 +290,18 @@ document.addEventListener("click",async e=>{
     else if(D.go){gid=D.go;tab="game";render();window.scrollTo(0,0)}
     else if(D.buy){const[id,n]=D.buy.split("|");const c=calc(G.find(x=>x.id===gid),id);await patchRow(id,{buys:Math.max(0,c.buys+ +n)})}
     else if(D.close){const g=G.find(x=>x.id===D.close),pl=P.filter(p=>calc(g,p.id).buys>0);if(!pl.length)return toast("Lance os buy-ins antes de encerrar.");if(potOf(g)>0&&!g.potWinner)return toast("Escolha quem ganhou o pote final.");if(pl.some(p=>calc(g,p.id).chips===null))return toast("Informe as fichas finais de todos que jogaram.");const df=pl.reduce((s,p)=>s+calc(g,p.id).res,0);if(Math.abs(df)>0.004&&ask!=="close"){ask="close";render();return}ask=null;const n=structuredClone(g);n.closed=true;await saveG(n);toast("Jogo encerrado.")}
-    else if(D.pay){const[i,...r]=D.pay.split("|"),k=r.join("|"),n=structuredClone(G.find(x=>x.id===i));n.paid={...(n.paid||{})};if(n.paid[k])delete n.paid[k];else n.paid[k]=true;await saveG(n)}
+    else if(D.pay){const[i,...r]=D.pay.split("|"),k=r.join("|"),n=structuredClone(G.find(x=>x.id===i));n.paid={...(n.paid||{})};if(n.paid[k])delete n.paid[k];else n.paid[k]=true;await saveG(n);const [pa,pb]=k.split("|");const py=PY.find(y=>y.id===i+"~"+pa+"~"+pb);if(py&&!n.paid[k])await db.collection("pays").doc(py.id).delete()}
     else if(D.rmphoto){await db.collection("photos").doc(D.rmphoto).delete();toast("Foto removida.")}
     else if(D.mkadm){if(!isOw)return toast("Somente o dono do app define administradores.");const r=db.collection("admins").doc(D.mkadm);if(AD[D.mkadm]){await r.delete();toast("Administrador removido.")}else{await r.set({role:"admin"});toast("Novo administrador definido.")}}
     else if(D.reopen){const n=structuredClone(G.find(x=>x.id===D.reopen));n.closed=false;await saveG(n)}
     else if(D.copyrep){const g=G.find(x=>x.id===D.copyrep);try{await navigator.clipboard.writeText(reportMsg(g,settle(g)));toast("Relatório copiado.")}catch(e2){toast("Não consegui copiar. Toque em Ver mensagem e copie o texto.")}}
     else if(D.copy){const[i,pi]=D.copy.split("|"),g=G.find(x=>x.id===i),m=msgFor(g,P.find(x=>x.id===pi),settle(g));try{await navigator.clipboard.writeText(m);toast("Mensagem copiada.")}catch(e2){toast("Não consegui copiar. Toque em Ver mensagem e copie o texto.")}}
+    else if(D.ipay){const t=transfers().find(x=>x.k===D.ipay);await setPay(D.ipay,"paid",t?"Aviso enviado para "+pname(t.b)+".":"")}
+    else if(D.icfm){await setPay(D.icfm,"confirmed","Pagamento confirmado.")}
+    else if(D.iden){await setPay(D.iden,"denied","Aviso enviado: você ainda não recebeu.")}
+    else if(D.iundo){await setPay(D.iundo,"delete","")}
+    else if(D.idis){const a=disL();a.push(D.idis);ls.set("dis",JSON.stringify(a.slice(-200)));render()}
+    else if(D.icpix!==undefined){try{await navigator.clipboard.writeText(D.icpix);toast("Pix copiado.")}catch(e2){toast("Pix: "+D.icpix)}}
     else if(D.delp){if(ask!==D.delp){ask=D.delp;render();return}ask=null;await db.collection("players").doc(D.delp).delete();toast("Jogador removido.")}
     else if(D.delg){if(ask!==D.delg){ask=D.delg;render();return}ask=null;await db.collection("games").doc(D.delg).delete();gid=null;toast("Jogo excluído.")}
     else if(t.id==="addp"){const i=$("#np"),n=i.value.trim();if(n){await db.collection("players").add({name:n});i.value=""}}
@@ -315,6 +353,7 @@ function loginView(){$("#nav").innerHTML="";$("#fab").hidden=true;$("#app").inne
   const sub=(c,fn)=>db.collection(c).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));render()},()=>{});
   sub("players",x=>{P=x.sort((a,b)=>a.name.localeCompare(b.name));if(!asked&&uid){asked=1;if(!P.some(p=>p.id===uid))tab="prof"}});
   sub("games",x=>G=x);
+  sub("pays",x=>PY=x);
   sub("admins",x=>{AD={};x.forEach(d=>AD[d.id]=1);isAd=isOw||isEd||!!AD[uid]});
   sub("photos",x=>{PH={};x.forEach(d=>PH[d.id]=d.img)});
   render();
