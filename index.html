@@ -159,8 +159,10 @@ function payBalloons(){
 async function setPay(k,status,msg){
   const t=transfers().find(x=>x.k===k);if(!t)return toast("Acerto não encontrado.");
   const ref=db.collection("pays").doc(k);
-  if(status==="delete")await ref.delete();else await ref.set({gid:t.gid,from:t.a,to:t.b,amount:t.v,status,by:uid||null,at:Date.now()});
-  if(msg)toast(msg)}
+  if(status==="delete"){await ref.delete();return}
+  await ref.set({gid:t.gid,from:t.a,to:t.b,amount:t.v,status,by:uid||null,at:Date.now()});
+  let ok=false;try{const r=await sb.from("docs").select("id").eq("collection","pays").eq("id",k);ok=!r.error&&r.data&&r.data.length>0}catch(e){}
+  if(ok){if(msg)toast(msg)}else{toast("⚠️ O aviso NÃO foi gravado no servidor, então a outra pessoa não vai ver. Avise o administrador.")}}
 
 /* ---------- Acertos pendentes ---------- */
 const pk=(a,b,v)=>a+"|"+b+"|"+Math.round(v*100);
