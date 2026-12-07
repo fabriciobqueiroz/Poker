@@ -69,6 +69,8 @@ button.ghost{border:2px solid var(--navy);background:transparent;color:var(--nav
 .bl.w{--bg2:#fff1b8;--bd:#f2c230;--t:#4a3500;--s:#6b5000}.bl.i{--bg2:#e4f0ff;--bd:#7aa7e6;--t:#12305c;--s:#365a8f}.bl.o{--bg2:#d9f5e1;--bd:#5dbb7b;--t:#0f3d20;--s:#2f6a45}
 .bl-h{display:flex;gap:10px;align-items:flex-start}.bl-i{font-size:20px;line-height:1.2}.bl-b{flex:1;min-width:0}.bl-t{font-weight:700;font-size:14.5px;line-height:1.3}.bl-s{font-size:13px;color:var(--s);margin-top:2px;line-height:1.4}.bl-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .bl button{font-size:13px;padding:8px 12px;border-radius:12px;background:transparent;color:var(--t);border:1.5px solid var(--t)}.bl button.m{background:var(--t);color:var(--bg2)}
+.bl.r{--bg2:#ffe3e3;--bd:#e07a7a;--t:#5c1212;--s:#8a2b2b}
+.live{display:inline-flex;gap:6px;align-items:center;background:#d24848;color:#fff;font-weight:700;border-radius:99px;padding:6px 12px;font-size:13px}.live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:lp 1.2s infinite}@keyframes lp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.live i{animation:none}}
 .wa{background:#25d366;color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;text-decoration:none;display:inline-block}
 </style>
 </head>
@@ -89,7 +91,7 @@ const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const fd=s=>pd(s).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const BUYIN=10,COL=["#b5651d","#2e518e","#0994dc","#36a332","#7a4fd0","#d24848","#0e8f80","#c2410c"],MED=["🥇","🥈","🥉"];
-let isAd=false,isOw=false,isEd=false,AD={},uid=null,prof=null,meSet=0,asked=0,db=null,P=[],G=[],PH={},tab="home",gid=null,me=ls.get("me"),mon=null,PY=[];
+let isAd=false,isOw=false,isEd=false,AD={},uid=null,prof=null,meSet=0,asked=0,db=null,P=[],G=[],PH={},tab="home",gid=null,me=ls.get("me"),mon=null,PY=[],LV=null,lvT=null;
 const bi=g=>g.buyin>0?+g.buyin:BUYIN;
 const TABS=[["home","Início","🏠"],["rank","Ranking","🏆"],["agenda","Agenda","📅"],["players","Jogadores","👥"],["prof","Perfil","👤"]];
 const pname=id=>(P.find(p=>p.id===id)||{}).name||"?";
@@ -109,11 +111,12 @@ document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("de
 
 function render(){
   if(!meSet&&P.some(p=>p.id===uid)){me=uid;meSet=1}
-  const at=tab==="game"?"agenda":tab;
+  const at=tab==="game"?"agenda":tab==="live"?"home":tab;
   $("#nav").innerHTML=TABS.map(([k,l,i])=>`<button class="${at===k?"on":""}" data-tab="${k}"><span>${i}</span>${l}</button>`).join("");
   $("#fab").hidden=!["home","agenda"].includes(tab)||!isAd;
   $("#st").textContent=db?"":"Não foi possível conectar.";
-  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:rProf})[tab]();
+  if(tab==="live")lvStart();else lvStop();
+  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:rProf,live:rLive})[tab]();
   if(!isAd){const m=$("#mkg");if(m&&m.closest(".card"))m.closest(".card").style.display="none"}
 }
 
@@ -172,6 +175,26 @@ function pend0(){const o=[];G.filter(g=>g.closed).forEach(g=>settle(g).forEach((
 function pendCard(){const l=pend(),op=l.filter(x=>!x.done),dn=l.filter(x=>x.done);if(!l.length)return"";const row=x=>`<div class="pg" style="grid-template-columns:1fr auto"><span><b>${esc(pname(x.a))}</b> → <b>${esc(pname(x.b))}</b><br><small class="mut">${fd(x.g.date)}</small></span><b>${brl(x.v)}</b><div class="w" style="grid-column:1/3"><button data-pay="${x.g.id}|${x.k}" ${isAd?"":"disabled"} class="${x.done?"on":""}">${x.done?"✅ Pago · desfazer":"Marcar como pago"}</button></div></div>`;return`<h2 class="ttl">💸 Acertos pendentes${op.length?" · "+brl(op.reduce((t,x)=>t+x.v,0)):""}</h2><div class="card">${op.length?op.map(row).join(""):'<span class="mut">Nenhum acerto pendente. 🎉</span>'}${dn.length?`<details style="margin-top:8px"><summary class="mut">Histórico de acertos pagos (${dn.length})</summary>${dn.map(row).join("")}</details>`:""}</div>`}
 function gcard(){const gs=GF().filter(g=>P.some(p=>calc(g,p.id).res!==null));if(!gs.length)return"";let pot=0,bw=null,bl=null;gs.forEach(g=>P.forEach(p=>{const c=calc(g,p.id);if(c.buys>0){pot+=c.buys*bi(g);if(c.res!==null){if(!bw||c.res>bw.v)bw={v:c.res,p};if(!bl||c.res<bl.v)bl={v:c.res,p}}}}));const st=allStats().filter(x=>x.n>0),top=f=>st.slice().sort((a,b)=>f(b)-f(a))[0],nm=x=>esc(x.p.name.split(" ")[0]),b=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`,mw=top(x=>x.w),mb=top(x=>x.buys),ms=top(x=>x.bs),mr=top(x=>x.roi);return`<h2 class="ttl">📊 Estatísticas · ${mname(curM())}</h2><div class="card"><div class="row">${b("Noites",gs.length)}${b("Total em jogo",brl(pot))}${bw?b("Maior vitória",nm(bw)+" "+sg(bw.v)):""}${bl?b("Maior prejuízo",nm(bl)+" "+sg(bl.v)):""}${mw?b("Mais vitórias",nm(mw)+" · "+mw.w):""}${ms&&ms.bs>1?b("Maior sequência",nm(ms)+" · "+ms.bs):""}${mr?b("Melhor ROI",nm(mr)+" · "+mr.roi.toFixed(0)+"%"):""}${mb?b("Mais buy-ins",nm(mb)+" · "+mb.buys):""}</div></div>`}
 function champs(){const ms=months().filter(m=>m<ymd(new Date()).slice(0,7));if(!ms.length)return"";const rows=ms.map(m=>{const gs=G.filter(g=>mk(g)===m),w=P.map(p=>{let t=0,n=0;gs.forEach(g=>{const c=calc(g,p.id);if(c.buys>0&&c.res!==null){t+=c.res;n++}});return{p,t,n}}).filter(x=>x.n).sort((a,b)=>b.t-a.t)[0];return w?`<div class="row between" style="padding:6px 0"><span class="row">${av(w.p,32)}${esc(w.p.name)}</span><span class="mut">${mname(m)} ${sg(w.t)}</span></div>`:""}).join("");return rows?`<h2 class="ttl">🏆 Campeões por mês</h2><div class="card">${rows}</div>`:""}
+/* ---------- Transmissão ao vivo dos buy-ins ---------- */
+const liveG=()=>G.find(g=>g.live&&!g.closed);
+function lvStop(){if(lvT){clearInterval(lvT);lvT=null}LV=null}
+async function lvPull(){const id=(LV&&LV.id)||(liveG()||{}).id;if(!id||tab!=="live"||document.hidden)return;try{const r=await sb.from("docs").select("data").eq("collection","games").eq("id",id).single();if(!r.error&&r.data&&tab==="live"){LV={id,...r.data.data};rLive()}}catch(e){}}
+function lvStart(){if(lvT)return;lvPull();lvT=setInterval(lvPull,4000)}
+function liveBalloon(){const g=liveG();if(!g)return"";const n=P.reduce((s,p)=>s+calc(g,p.id).buys,0);return bln("r","🔴","Jogo ao vivo agora",`${fd(g.date)} · ${n} buy-in${n===1?"":"s"} até agora`,`<button class="m" data-lv="1">Acompanhar ao vivo</button>`)}
+function liveCard(g){return`<div class="card"><b>📡 Transmissão ao vivo</b><div class="sub">Mostra os buy-ins deste jogo em tempo real para todos os jogadores.</div>${g.live?`<button class="pri full" data-lv="1">Ver como os jogadores veem</button><button class="full" data-lvoff="${g.id}">Encerrar transmissão</button>`:`<button class="pri full" data-lvon="${g.id}">Iniciar transmissão</button>`}</div>`}
+function rLive(){
+  const g0=liveG()||(LV&&G.find(x=>x.id===LV.id));
+  const ended=!g0||(LV&&LV.id===g0.id&&(LV.live===false||LV.closed))||(!LV&&(!g0.live||g0.closed));
+  const head=`<div class="row between"><button data-tab="home">‹ Início</button>${ended?"":'<span class="live"><i></i>AO VIVO</span>'}</div>`;
+  if(ended){$("#app").innerHTML=head+`<h1 class="big">Transmissão encerrada</h1><div class="card c"><div class="mut">O administrador encerrou a transmissão deste jogo.</div><button class="pri full" data-tab="home">Voltar ao início</button></div>`;return}
+  const g=(!isAd&&LV&&LV.id===g0.id)?LV:g0,b=bi(g);
+  const rows=P.map(p=>({p,buys:calc(g,p.id).buys})).filter(r=>r.buys>0).sort((x,y)=>y.buys-x.buys||x.p.name.localeCompare(y.p.name));
+  const tb=rows.reduce((s,r)=>s+r.buys,0),sx=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+  $("#app").innerHTML=head+`<h1 class="big">Jogo de ${fd(g.date)}</h1><div class="sub">Atualiza sozinho a cada poucos segundos.</div>
+  <div class="row" style="margin:12px 0">${sx("Buy-ins",tb)}${sx("Total em jogo",brl(tb*b))}${sx("Jogadores",rows.length)}${sx("Valor do buy-in",brl(b))}</div>
+  <div class="card">${rows.length?rows.map(r=>`<div class="row between" style="padding:8px 0"><span class="row">${av(r.p,38)}<b>${esc(r.p.name)}</b></span><span style="text-align:right"><b style="font-size:20px">${r.buys}</b> <small class="mut">buy-in${r.buys>1?"s":""}</small><br><small class="mut">${brl(r.buys*b)}</small></span></div>`).join(""):'<span class="mut">Nenhum buy-in lançado ainda.</span>'}</div>
+  ${isAd?`<button class="full" data-lvoff="${g0.id}">Encerrar transmissão</button>`:""}`}
+
 /* ---------- Início ---------- */
 function rHome(){
   const today=ymd(new Date()),up=[...G].filter(g=>g.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
@@ -182,7 +205,7 @@ function rHome(){
   h+=`${msel()}<h2 class="ttl">Líderes · ${mname(curM())}</h2><div class="card">${top.length?top.map((s,i)=>`<button class="lrow" data-prof="${s.p.id}"><span>${MED[i]}</span>${av(s.p,38)}<b class="grow">${esc(s.p.name)}</b>${sg(s.tot)}</button>`).join(""):'<span class="mut">O ranking aparece após o primeiro jogo.</span>'}</div>`;
   const last=[...G].sort((a,b)=>b.date.localeCompare(a.date)).find(g=>P.some(p=>calc(g,p.id).res!==null));
   if(last)h+=`<h2 class="ttl">Última noite · ${fd(last.date)}</h2><div class="card">${PH[last.id]?`<img src="${PH[last.id]}" alt="Mesa" style="width:100%;border-radius:14px;margin-bottom:8px">`:""}${P.map(p=>({p,c:calc(last,p.id)})).filter(x=>x.c.res!==null&&x.c.buys>0).sort((a,b)=>b.c.res-a.c.res).map(x=>`<div class="row between" style="padding:6px 0"><span class="row">${av(x.p,32)}${esc(x.p.name)}</span>${sg(x.c.res)}</div>`).join("")}</div>`;
-  $("#app").innerHTML=payBalloons()+h+pendCard();
+  $("#app").innerHTML=liveBalloon()+payBalloons()+h+pendCard();
 }
 
 /* ---------- Ranking ---------- */
@@ -213,6 +236,7 @@ function rGame(){
   if(!g){$("#app").innerHTML=h;return}
   const rows=P.map(p=>({p,...calc(g,p.id)})),play=rows.filter(r=>r.buys>0),lock=g.closed||!isAd?"disabled":"";
   const totalIn=play.reduce((s,r)=>s+r.buys*bi(g),0),totalOut=play.reduce((s,r)=>s+(r.chips||0),0),filled=play.every(r=>r.chips!==null),diff=totalOut-totalIn,st=settle(g);
+  h+=isAd&&!g.closed?liveCard(g):"";
   h+=`<div class="card"><div class="row"><select class="grow" id="gsel">${gs.map(x=>`<option value="${x.id}" ${x.id===gid?"selected":""}>${fd(x.date)} (${x.date.slice(0,4)})</option>`).join("")}</select><button data-delg="${g.id}" class="${ask===g.id?"pri":""}">${ask===g.id?"Toque para confirmar":"Excluir"}</button></div></div>
   <div class="card"><b>Buy-ins e fichas finais</b><div class="row" style="margin:8px 0"><span class="grow">Valor do buy-in (R$)</span><input type="number" step="0.01" min="0" id="bival" value="${bi(g)}" ${lock} style="width:110px"></div>${P.length?rows.map(r=>`<div class="pg" style="grid-template-columns:1fr auto"><b>${esc(r.p.name)}</b><span style="text-align:right">${r.res===null?'<span class="mut">—</span>':sg(r.res)}</span>
   <div class="w"><div class="stepper"><button data-buy="${r.p.id}|-1" ${lock}>−</button><b>${r.buys}</b><button data-buy="${r.p.id}|1" ${lock}>+</button></div><input type="number" step="0.01" placeholder="Fichas finais R$" data-chips="${r.p.id}" ${lock} value="${r.chips??""}" style="width:150px"></div></div>`).join(""):'<div class="mut">Cadastre jogadores primeiro.</div>'}</div>
@@ -291,7 +315,10 @@ document.addEventListener("click",async e=>{
     else if(D.prof!==undefined){prof=D.prof||null;tab="prof";render();window.scrollTo(0,0)}
     else if(D.go){gid=D.go;tab="game";render();window.scrollTo(0,0)}
     else if(D.buy){const[id,n]=D.buy.split("|");const c=calc(G.find(x=>x.id===gid),id);await patchRow(id,{buys:Math.max(0,c.buys+ +n)})}
-    else if(D.close){const g=G.find(x=>x.id===D.close),pl=P.filter(p=>calc(g,p.id).buys>0);if(!pl.length)return toast("Lance os buy-ins antes de encerrar.");if(potOf(g)>0&&!g.potWinner)return toast("Escolha quem ganhou o pote final.");if(pl.some(p=>calc(g,p.id).chips===null))return toast("Informe as fichas finais de todos que jogaram.");const df=pl.reduce((s,p)=>s+calc(g,p.id).res,0);if(Math.abs(df)>0.004&&ask!=="close"){ask="close";render();return}ask=null;const n=structuredClone(g);n.closed=true;await saveG(n);toast("Jogo encerrado.")}
+    else if(D.lvon){if(!isAd)return;for(const o of G.filter(x=>x.live&&x.id!==D.lvon)){const m=structuredClone(o);m.live=false;await saveG(m)}const n=structuredClone(G.find(x=>x.id===D.lvon));n.live=true;await saveG(n);toast("Transmissão iniciada. Os jogadores veem o aviso na tela inicial.")}
+    else if(D.lvoff){if(!isAd)return;const n=structuredClone(G.find(x=>x.id===D.lvoff));n.live=false;await saveG(n);toast("Transmissão encerrada.");if(tab==="live"){tab="game";gid=D.lvoff;render()}}
+    else if(D.lv){tab="live";render();window.scrollTo(0,0)}
+    else if(D.close){const g=G.find(x=>x.id===D.close),pl=P.filter(p=>calc(g,p.id).buys>0);if(!pl.length)return toast("Lance os buy-ins antes de encerrar.");if(potOf(g)>0&&!g.potWinner)return toast("Escolha quem ganhou o pote final.");if(pl.some(p=>calc(g,p.id).chips===null))return toast("Informe as fichas finais de todos que jogaram.");const df=pl.reduce((s,p)=>s+calc(g,p.id).res,0);if(Math.abs(df)>0.004&&ask!=="close"){ask="close";render();return}ask=null;const n=structuredClone(g);n.closed=true;n.live=false;await saveG(n);toast("Jogo encerrado.")}
     else if(D.pay){const[i,...r]=D.pay.split("|"),k=r.join("|"),n=structuredClone(G.find(x=>x.id===i));n.paid={...(n.paid||{})};if(n.paid[k])delete n.paid[k];else n.paid[k]=true;await saveG(n);const [pa,pb]=k.split("|");const py=PY.find(y=>y.id===i+"~"+pa+"~"+pb);if(py&&!n.paid[k])await db.collection("pays").doc(py.id).delete()}
     else if(D.rmphoto){await db.collection("photos").doc(D.rmphoto).delete();toast("Foto removida.")}
     else if(D.mkadm){if(!isOw)return toast("Somente o dono do app define administradores.");const r=db.collection("admins").doc(D.mkadm);if(AD[D.mkadm]){await r.delete();toast("Administrador removido.")}else{await r.set({role:"admin"});toast("Novo administrador definido.")}}
