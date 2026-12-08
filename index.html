@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="20261208-8">
+<meta name="app-ver" content="20261208-9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Game Poker</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -126,7 +126,7 @@ function render(){
   $("#fab").hidden=!GRP||!["home","agenda"].includes(tab)||!isAd;
   $("#st").textContent=db?"":"Não foi possível conectar.";
   if(tab==="live")lvStart();else lvStop();if(tab!=="album")alClose();
-  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:rProf,live:rLive,album:rAlbum,grp:()=>{rGrp();$("#app").insertAdjacentHTML("beforeend",expCard())},hands:rHands,exp:rExp})[tab]();
+  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:()=>{rProf();if(uid&&(!prof||prof===uid))$("#app").insertAdjacentHTML("beforeend",pushCard())},live:rLive,album:rAlbum,grp:()=>{rGrp();$("#app").insertAdjacentHTML("beforeend",expCard())},hands:rHands,exp:rExp})[tab]();
   if(GRP&&!['live','grp'].includes(tab))$("#app").insertAdjacentHTML("afterbegin",gchip());
   if(!isAd){const m=$("#mkg");if(m&&m.closest(".card"))m.closest(".card").style.display="none"}
 }
@@ -547,6 +547,20 @@ async function expJson(){toast("Gerando backup…");try{const r=await sb.from("d
 const expCard=()=>GRP?`<div class="card"><b>📤 Exportar dados</b><div class="sub">Leve o histórico da turma para planilha ou guarde um backup.</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button data-excsv="noites">Noites (planilha)</button><button data-excsv="rank">Ranking (planilha)</button><button data-exjson="1">Backup completo</button></div></div>`:"";
 const moreCards=()=>`<h2 class="ttl">Mais</h2><div class="card c"><b>🃏 Mãos memoráveis</b><div class="sub">Conte as jogadas da noite e vote na melhor do mês.</div><button class="pri full" data-tab="hands">Ver mãos</button></div><div class="card c"><b>🍕 Gastos da noite</b><div class="sub">Divida comida e bebida entre quem jogou.</div><button class="pri full" data-tab="exp">Lançar gastos</button></div>`;
 
+/* ---------- Notificações push ---------- */
+const VAPID="BA7wVE54siFrskD4kZRY9-ropbYtFPFcg88cciM2lxysa1bDF2Ko4pxWmTHPUWPLdI_fvTUR2B5xmBVj5FTt6O8";
+const u8=b=>{const s=atob((b+"=".repeat((4-b.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+let PSUB=null;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isSA=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
+const psId=s=>uid+"~"+s.endpoint.replace(/[^A-Za-z0-9]/g,"").slice(-24);
+function pushState(){if(isIOS&&!isSA)return"ios";if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window))return"no";if(Notification.permission==="denied")return"denied";return PSUB?"on":"off"}
+async function pushSave(s){await sb.from("docs").upsert({collection:"psubs",id:psId(s),data:{sub:s.toJSON(),at:Date.now()}})}
+async function pushInit(){try{const r=await navigator.serviceWorker.ready;PSUB=await r.pushManager.getSubscription();if(PSUB&&uid&&Notification.permission==="granted")pushSave(PSUB).catch(()=>{});if(tab==="prof")render()}catch(e){}}
+async function pushOn(){if(!uid)return toast("Entre na sua conta primeiro.");try{const p=await Notification.requestPermission();if(p!=="granted")return toast("Permissão negada. Libere nas configurações do aparelho.");const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});PSUB=s;await pushSave(s);toast("Notificações ativadas!");render()}catch(e){toast("Não consegui ativar as notificações.")}}
+async function pushOff(){try{if(PSUB){const id=psId(PSUB);await sb.from("docs").delete().eq("collection","psubs").eq("id",id);await PSUB.unsubscribe()}PSUB=null;toast("Notificações desativadas.");render()}catch(e){toast("Não consegui desativar.")}}
+function pushCard(){const s=pushState(),b={ios:'<div class="sub">No iPhone/iPad, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra o app pelo ícone novo e volte aqui para ativar.</div>',no:'<div class="sub">Este navegador não suporta notificações.</div>',denied:'<div class="sub">As notificações estão bloqueadas. Libere nas configurações do navegador ou do aparelho.</div>',off:'<div class="sub">Receba aviso quando alguém pedir tempo, o jogo começar, um rebuy for aprovado e para confirmar presença.</div><button class="pri full" data-pushon="1">Ativar notificações</button>',on:'<div class="sub">✅ Ativadas neste aparelho.</div><button class="full" data-pushoff="1">Desativar</button>'}[s];return`<div class="card"><b>🔔 Notificações</b>${b}</div>`}
+if("serviceWorker"in navigator)window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(()=>pushInit()).catch(()=>{})});
+
 /* ---------- Eventos ---------- */
 let invT=null;document.addEventListener("input",e=>{const t=e.target;if(t.id!=="invq")return;clearTimeout(invT);invT=setTimeout(async()=>{const q=t.value.trim(),box=$("#invres");if(!box)return;if(q.length<3){box.innerHTML="";return}const r=await sb.rpc("search_users",{p_group:GRP,p_q:q});box.innerHTML=r.error?'<div class="mut">Erro na busca.</div>':(r.data||[]).length?r.data.map(u=>`<div class="row between" style="padding:6px 0"><span><b>${esc(u.name)}</b>${u.nick?` <small class="mut">${esc(u.nick)}</small>`:""}</span><button class="pri" data-invu="${u.id}|${esc(u.name)}">Convidar</button></div>`).join(""):'<div class="mut" style="margin-top:6px">Ninguém encontrado. Envie o link ou o QR Code.</div>'},300)});
 document.addEventListener("change",e=>{if(e.target.id==="exg"){EXG=e.target.value;render()}});
@@ -555,6 +569,8 @@ document.addEventListener("click",async e=>{
   if(!isAd&&(D.rbok||D.buy||D.close||D.pay||D.rmphoto||D.reopen||D.delp||D.delg||t.id==="addp"||t.id==="mkg"))return toast("Apenas administradores podem fazer isso.");
   try{
     if(t.id==="fab"){tab="game";render();window.scrollTo(0,0)}
+    else if(D.pushon){await pushOn()}
+    else if(D.pushoff){await pushOff()}
     else if(D.rs){await rsSet(D.rsg,D.rs)}
     else if(D.hset){if(!isAd)return toast("Apenas administradores podem fazer isso.");await hostSet(D.hset)}
     else if(D.pixq){const[b,v]=D.pixq.split("|");pixOpen(b,+v)}
