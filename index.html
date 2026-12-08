@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="20261208-9">
+<meta name="app-ver" content="20261208-11">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Game Poker</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Home Poker">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
+<script>try{var _t=localStorage.getItem("theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,13 +23,13 @@
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:90px}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#fff;z-index:10}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #e3e8f0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
 .top .logo{height:46px;width:auto;max-width:62%}
-.badge{background:#e4f3fc;color:#2e518e;font-weight:700;border-radius:99px;padding:9px 16px;letter-spacing:.5px}
+.badge{background:var(--soft);color:var(--navy);font-weight:700;border-radius:99px;padding:9px 16px;letter-spacing:.5px}
 main{max-width:640px;margin:auto;padding:14px 16px}
 h1.big{font-size:28px;margin:6px 0 0;color:var(--navy);font-weight:800}
-@media (prefers-color-scheme:dark){h1.big{color:#fff}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h1.big{color:#fff}}:root[data-theme="dark"] h1.big{color:#fff}:root[data-theme="dark"] .badge{color:#cfe3ff}:root[data-theme="dark"] .logo text[fill="#2e518e"]{fill:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo text[fill="#2e518e"]{fill:#fff}}
 .ttl{font-size:18px;margin:20px 0 8px;font-weight:700}.sub,.mut{color:var(--mut)}.c{text-align:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:10px 0}
 button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
@@ -56,7 +57,7 @@ button.ghost{border:2px solid var(--navy);background:transparent;color:var(--nav
 .ban{height:90px;background:linear-gradient(120deg,var(--navy),var(--sky));border-radius:16px;margin:-14px -14px 0}
 .prof .av{margin:-48px auto 0;display:flex;border:5px solid var(--card)}
 .s3{display:flex;justify-content:space-around;text-align:center;margin:12px 0}.s3 b{display:block;font-size:26px;font-weight:800;color:var(--navy)}.s3 small{color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-size:12px}
-@media (prefers-color-scheme:dark){.s3 b{color:#fff}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s3 b{color:#fff}}:root[data-theme="dark"] .s3 b{color:#fff}
 .clk{position:fixed;z-index:60;color:#fff;font-weight:800;text-align:center}.clk.ck-bar{top:env(safe-area-inset-top,0px);left:0;right:0;background:#f79014;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;font-size:15px}.clk .ckr{flex:none;display:block}.clk .ckr circle{fill:none}.clk .ckr .rb{stroke:rgba(255,255,255,.3)}.clk .ckr .rf{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .26s linear}.clk .ckr text{fill:#fff;font-weight:800}.clk .ckr.sm{width:46px;height:46px}.clk .ckr.lg{width:min(62vh,70vw);height:min(62vh,70vw)}.clk .ckwho{text-align:left;line-height:1.2;font-size:14px}.clk.ck-full,.clk.ck-end{inset:0;background:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:2vh 20px}.clk.ck-end{background:#7f1d1d}.ckbig{font-size:min(40vw,50vh);line-height:1;font-weight:900}.clk.ck-full .ckr.lg{animation:ckp 1s ease-in-out infinite}.ckw{font-size:min(5vw,6.5vh)}@keyframes ckp{50%{transform:scale(1.08)}}.clkb{background:#fff;color:#15223a;border:0;border-radius:14px;padding:10px 16px;font-weight:800;font-size:15px}.clk.ck-full .clkb{margin-top:6px;font-size:min(18px,4.5vh)}
 #tv{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box;color:var(--ink)}#tv .tvh{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;flex:none}#tv .tvt{font-size:clamp(15px,2.6vw,24px);font-weight:800}#tv .tvs{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}@media (max-width:1250px){#tv .tvs{order:3;flex:1 1 100%}#tv .tvh{gap:6px 10px}}@media (max-width:520px){#tv .tvs{flex-wrap:wrap}}#tv .tvs div{background:var(--soft);border-radius:10px;padding:3px 10px;display:flex;align-items:baseline;gap:6px;white-space:nowrap}#tv .tvs small{color:var(--mut);font-size:clamp(10px,1.5vw,13px)}#tv .tvs b{font-size:clamp(13px,2.2vw,20px);font-weight:800}#tv .tvb{display:flex;gap:6px;margin-left:auto}#tv .tvb button{padding:7px 12px;font-size:clamp(12px,1.8vw,16px)}#tv .tvq{flex:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}#tv .tvr{background:var(--soft);border-radius:10px;padding:3px 6px;display:inline-flex;gap:5px;align-items:center}#tv .tvr button{padding:2px 8px}#tv .tvg{flex:1;min-height:0;display:grid;gap:8px}#tv .tvc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.35em .55em;display:flex;flex-direction:column;justify-content:center;gap:.4em;min-width:0;min-height:0;overflow:hidden}#tv .tvc.lead{border:2px solid var(--sky)}#tv .tvc .lvh{gap:.5em}#tv .tvc .nm{font-weight:800;line-height:1.1;font-size:1em;word-break:break-word}#tv .tvc .ch{display:flex;flex-wrap:wrap;gap:.25em}#tv .tvc .ch i{width:1em;height:1em;border-radius:50%;border:.15em dashed var(--sky);background:var(--soft);display:inline-block}#tv .tvc.lead .ch i{background:var(--sky);border-color:var(--navy)}#tv .tvc small{font-size:.85em;color:var(--mut);white-space:nowrap}#tv .tvc small b{font-size:1.15em;color:var(--ink)}body.tvon .clk.ck-bar{top:auto;bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .gchip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border:0;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;margin:0 0 6px;color:var(--ink)}.qr{background:#fff;border-radius:14px;padding:10px;max-width:220px;margin:10px auto}.qr svg{width:100%;height:auto;display:block}.lvb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0}.ach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ach>div{border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:11px;line-height:1.2}.ach>div b{display:block;font-size:12px;margin-top:2px}.ach .ai{font-size:26px;display:block}.ach .off{opacity:.45;filter:grayscale(1)}.ach .on{background:var(--soft);border-color:var(--sky)}.achi{display:block;margin:3px 0 1px;font-size:15px;letter-spacing:2px}.alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:8px 0}.alg button{padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--soft)}.alg img{width:100%;height:100%;object-fit:cover;display:block}#alv{position:fixed;inset:0;z-index:70;background:rgba(10,15,28,.95);display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 12px 16px;overflow:auto}#alv img{max-width:100%;max-height:calc(100vh - 130px);object-fit:contain;border-radius:10px}.alb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -77,7 +78,8 @@ button.ghost{border:2px solid var(--navy);background:transparent;color:var(--nav
 .bl.r{--bg2:#ffe3e3;--bd:#e07a7a;--t:#5c1212;--s:#8a2b2b}
 .live{display:inline-flex;gap:6px;align-items:center;background:#d24848;color:#fff;font-weight:700;border-radius:99px;padding:6px 12px;font-size:13px}.live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:lp 1.2s infinite}@keyframes lp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.live i{animation:none}}
 .wa{background:#25d366;color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;text-decoration:none;display:inline-block}
-.n2r{display:flex;gap:6px;margin:8px 0}.n2r button{flex:1;padding:10px 4px}#pixv{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}.n2b{background:#fff;border-radius:20px;padding:18px;max-width:340px;width:100%;text-align:center}.n2b .qr{max-width:240px}
+.tyc{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 10px;align-items:center;background:linear-gradient(160deg,var(--navy2),var(--sky));color:#fff;border-radius:18px;padding:12px 14px;margin:10px 0}.tyc small{display:block;opacity:.85;font-size:11px;letter-spacing:.5px}.tyc b{display:block}.tyl b{font-size:22px;font-weight:800}.tym{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}.tyt{text-align:center}.tyn{text-align:right}.tyn b{font-size:16px}.typr{grid-column:1/-1;height:6px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}.typr i{display:block;height:100%;background:#fff;transition:width 1s linear}.tyc.tybk{background:linear-gradient(160deg,#b45309,var(--or))}.tyctl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.tyctl button{flex:1;padding:8px 2px;font-size:12px;white-space:nowrap}.tyc.tytv{margin:0;padding:6px 12px}.tytv .tyl b{font-size:clamp(14px,3.4vh,26px)}.tytv .tym{font-size:clamp(20px,5vh,40px)}.tytv .tyn b{font-size:clamp(12px,2.6vh,20px)}
+.n2o{margin:6px 0 10px;padding-left:20px}.n2o li{margin:4px 0}.n2i{font-size:16px}.n2r{display:flex;gap:6px;margin:8px 0}.n2r button{flex:1;padding:10px 4px}#pixv{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}.n2b{background:#fff;border-radius:20px;padding:18px;max-width:340px;width:100%;text-align:center}.n2b .qr{max-width:240px}
 </style>
 </head>
 <body>
@@ -126,7 +128,7 @@ function render(){
   $("#fab").hidden=!GRP||!["home","agenda"].includes(tab)||!isAd;
   $("#st").textContent=db?"":"Não foi possível conectar.";
   if(tab==="live")lvStart();else lvStop();if(tab!=="album")alClose();
-  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:()=>{rProf();if(uid&&(!prof||prof===uid))$("#app").insertAdjacentHTML("beforeend",pushCard())},live:rLive,album:rAlbum,grp:()=>{rGrp();$("#app").insertAdjacentHTML("beforeend",expCard())},hands:rHands,exp:rExp})[tab]();
+  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:()=>{rProf();{const pp=prof||uid;if(pp)$("#app").insertAdjacentHTML("beforeend",statExtra(pp))}if(uid&&(!prof||prof===uid))$("#app").insertAdjacentHTML("beforeend",themeCard()+(isSA?"":instCard(true))+pushCard())},live:rLive,album:rAlbum,grp:()=>{rGrp();$("#app").insertAdjacentHTML("beforeend",seCard()+expCard())},hands:rHands,exp:rExp})[tab]();
   if(GRP&&!['live','grp'].includes(tab))$("#app").insertAdjacentHTML("afterbegin",gchip());
   if(!isAd){const m=$("#mkg");if(m&&m.closest(".card"))m.closest(".card").style.display="none"}
 }
@@ -134,9 +136,9 @@ function render(){
 /* ---------- Temporada (mês) ---------- */
 const mk=g=>g.date.slice(0,7),months=()=>[...new Set(G.map(mk))].sort().reverse();
 const curM=()=>{if(mon)return mon;const m=months(),n=ymd(new Date()).slice(0,7);return m.includes(n)||!m.length?n:m[0]};
-const GF=()=>curM()==="all"?G:G.filter(g=>mk(g)===curM());
-const mname=m=>m==="all"?"Geral":new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
-const msel=()=>{const l=months(),c=curM();if(c!=="all"&&!l.includes(c))l.unshift(c);return`<select id="msel" style="margin:8px 0"><option value="all"${c==="all"?" selected":""}>Todas as temporadas</option>${l.map(m=>`<option value="${m}"${m===c?" selected":""}>${mname(m)}</option>`).join("")}</select>`};
+const GF=()=>curM()==="all"?G:G.filter(g=>perOk(g.date));
+const mname=m=>m==="all"?"Geral":m.startsWith("s:")?((SE.find(x=>x.id===m.slice(2))||{}).name||"Temporada"):new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+const msel=()=>{const l=months(),c=curM();if(c!=="all"&&!c.startsWith("s:")&&!l.includes(c))l.unshift(c);return`<select id="msel" style="margin:8px 0"><option value="all"${c==="all"?" selected":""}>Geral (todas as noites)</option>${SE.length?`<optgroup label="Temporadas">${seSorted().reverse().map(x=>`<option value="s:${x.id}"${"s:"+x.id===c?" selected":""}>${esc(x.name)}</option>`).join("")}</optgroup>`:""}<optgroup label="Meses">${l.map(m=>`<option value="${m}"${m===c?" selected":""}>${mname(m)}</option>`).join("")}</optgroup></select>`};
 /* ---------- Cálculos ---------- */
 const calc=(g,pid)=>{const r=(g.rows||{})[pid]||{};const buys=r.buys||0;const has=r.chips!=null&&r.chips!=="";const fin=has?Math.round((+r.chips+(g.potWinner===pid?potOf(g):0))*100)/100:null;return{buys,chips:has?+r.chips:null,fin,res:has?Math.round((fin-buys*bi(g))*100)/100:null}};
 const potOf=g=>{const pl=P.filter(p=>((g.rows||{})[p.id]||{}).buys>0);if(!pl.length)return 0;let i=0,o=0;for(const p of pl){const r=g.rows[p.id];if(r.chips==null||r.chips==="")return 0;i+=r.buys*bi(g);o+=+r.chips}const d=Math.round((i-o)*100)/100;return d>0.004?d:0};
@@ -188,9 +190,9 @@ function gcard(){const gs=GF().filter(g=>P.some(p=>calc(g,p.id).res!==null));if(
 function champs(){const ms=months().filter(m=>m<ymd(new Date()).slice(0,7));if(!ms.length)return"";const rows=ms.map(m=>{const gs=G.filter(g=>mk(g)===m),w=P.map(p=>{let t=0,n=0;gs.forEach(g=>{const c=calc(g,p.id);if(c.buys>0&&c.res!==null){t+=c.res;n++}});return{p,t,n}}).filter(x=>x.n).sort((a,b)=>b.t-a.t)[0];return w?`<div class="row between" style="padding:6px 0"><span class="row">${av(w.p,32)}${esc(w.p.name)}</span><span class="mut">${mname(m)} ${sg(w.t)}</span></div>`:""}).join("");return rows?`<h2 class="ttl">🏆 Campeões por mês</h2><div class="card">${rows}</div>`:""}
 /* ---------- Transmissão ao vivo dos buy-ins ---------- */
 const liveG=()=>G.find(g=>g.live&&!g.closed);
-function lvStop(){if(lvT){clearInterval(lvT);lvT=null}LV=null;ckStop();tvClose()}
+function lvStop(){clearInterval(tyT);clearInterval(tyP);tyT=tyP=null;tyShow=-1;if(lvT){clearInterval(lvT);lvT=null}LV=null;ckStop();tvClose()}
 async function lvPull(){const id=(LV&&LV.id)||(liveG()||{}).id;if(!id||tab!=="live"||document.hidden)return;try{const r=await sb.from("docs").select("data").eq("collection",Q("games")).eq("id",id).single();if(!r.error&&r.data&&tab==="live"){LV={id,...r.data.data};rLive()}}catch(e){}}
-function lvStart(){if(lvT)return;lvPull();lvT=setInterval(lvPull,4000);ckStart()}
+function lvStart(){if(lvT)return;lvPull();lvT=setInterval(lvPull,4000);tyT=setInterval(tyTick,1000);tyP=setInterval(tyPull,5000);tyPull();ckStart()}
 /* ---------- Cronômetro "pedir tempo" ---------- */
 let CK=null,ckOff=0,ckT=null,ckP=null,ckCh=null,ckLast=-1,ckMode="",ckAu=null;
 const sNow=()=>Date.now()+ckOff,ckId=()=>{const g=liveG();return g?g.id:null};
@@ -322,7 +324,7 @@ function lvInfo(){const g0=liveG()||(LV&&G.find(x=>x.id===LV.id)),ended=!g0||(LV
 function tvRender(){const I=lvInfo();let el=$("#tv");if(!el){el=document.createElement("div");el.id="tv";document.body.appendChild(el)}document.body.classList.add("tvon");
  if(I.ended){el.innerHTML=`<div class="tvh"><b class="tvt">Transmissão encerrada</b><div class="tvb"><button data-tvx="1">✕ Sair</button></div></div>`;return}
  const{g,b,rows,tb}=I,canT=isAd||rows.some(r=>r.p.id===uid),canR=P.some(p=>p.id===uid),rq=isAd?rbFor(g.id):[];
- el.innerHTML=`<div class="tvh"><b class="tvt">Jogo de ${fd(g.date)}</b><span class="live"><i></i>AO VIVO</span><div class="tvs"><div><small>Total</small><b>${brl(tb*b)}</b></div><div><small>Buy-ins</small><b>${tb}</b></div><div><small>Jogadores</small><b>${rows.length}</b></div><div><small>Buy-in</small><b>${brl(b)}</b></div></div><div class="tvb">${canT?'<button class="pri" data-clk="1">⏱ Tempo</button>':""}${canR?'<button data-rbask="1">➕ Buy-in</button>':""}<button data-tvx="1">✕ Sair</button></div></div>${rq.length?`<div class="tvq">🎟️ ${rq.map(r=>{const p=P.find(x=>x.id===r.pid);return`<span class="tvr">${esc(p?p.name.split(" ")[0]:"?")} +${r.n} <button class="pri" data-rbok="${r.id}">✔</button><button data-rbno="${r.id}">✖</button></span>`}).join("")}</div>`:""}<div class="tvg">${rows.length?rows.map((r,i)=>`<div class="tvc${i===0&&r.buys>1?" lead":""}"><div class="lvh">${av(r.p,32)}<b class="nm">${esc(r.p.name)}</b></div><div class="ch">${"<i></i>".repeat(r.buys)}</div><small><b>${r.buys}</b> buy-in${r.buys>1?"s":""} · ${brl(r.buys*b)}</small></div>`).join(""):'<div class="mut">Nenhum buy-in lançado ainda.</div>'}</div>`;
+ el.innerHTML=`<div class="tvh"><b class="tvt">Jogo de ${fd(g.date)}</b><span class="live"><i></i>AO VIVO</span><div class="tvs"><div><small>Total</small><b>${brl(tb*b)}</b></div><div><small>Buy-ins</small><b>${tb}</b></div><div><small>Jogadores</small><b>${rows.length}</b></div><div><small>Buy-in</small><b>${brl(b)}</b></div></div><div class="tvb">${canT?'<button class="pri" data-clk="1">⏱ Tempo</button>':""}${canR?'<button data-rbask="1">➕ Buy-in</button>':""}<button data-tvx="1">✕ Sair</button></div></div>${tyBar(true)}${rq.length?`<div class="tvq">🎟️ ${rq.map(r=>{const p=P.find(x=>x.id===r.pid);return`<span class="tvr">${esc(p?p.name.split(" ")[0]:"?")} +${r.n} <button class="pri" data-rbok="${r.id}">✔</button><button data-rbno="${r.id}">✖</button></span>`}).join("")}</div>`:""}<div class="tvg">${rows.length?rows.map((r,i)=>`<div class="tvc${i===0&&r.buys>1?" lead":""}"><div class="lvh">${av(r.p,32)}<b class="nm">${esc(r.p.name)}</b></div><div class="ch">${"<i></i>".repeat(r.buys)}</div><small><b>${r.buys}</b> buy-in${r.buys>1?"s":""} · ${brl(r.buys*b)}</small></div>`).join(""):'<div class="mut">Nenhum buy-in lançado ainda.</div>'}</div>`;
  tvFit()}
 function tvFit(){const g=$("#tv .tvg");if(!g)return;const cs=[...g.children].filter(c=>c.classList.contains("tvc")),n=cs.length,W=g.clientWidth,H=g.clientHeight;if(!n||!W||!H)return;let best=null;for(let c=1;c<=n;c++){const r=Math.ceil(n/c),cw=(W-8*(c-1))/c,ch=(H-8*(r-1))/r,f=Math.min(cw/10.6,ch/5.7);if(!best||f>best.f)best={c,r,f}}const f=Math.max(9,Math.min(best.f,30));g.style.gridTemplateColumns=`repeat(${best.c},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${best.r},minmax(0,1fr))`;cs.forEach(c=>{c.style.fontSize=f+"px";c.querySelectorAll(".av").forEach(a=>{const z=Math.round(f*2);a.style.width=a.style.height=z+"px";if(a.tagName!=="IMG")a.style.fontSize=Math.round(z*.4)+"px"})})}
 async function tvOpen(){TV=1;tvRender();try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const p=f.call(e);if(p&&p.catch)p.catch(()=>{})}}catch(x){}try{if(navigator.wakeLock&&!TVL)TVL=await navigator.wakeLock.request("screen")}catch(x){}}
@@ -342,7 +344,7 @@ function rLive0(){
   const tb=rows.reduce((s,r)=>s+r.buys,0),sx=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`;
   $("#app").innerHTML=head+`<h1 class="big">Jogo de ${fd(g.date)}</h1><div class="sub">Atualiza sozinho a cada poucos segundos.</div>
   <div class="lvs4"><div class="lvc lvs"><small>Total em jogo</small><b>${brl(tb*b)}</b></div><div class="lvc lvs"><small>Buy-ins</small><b>${tb}</b></div><div class="lvc lvs"><small>Jogadores</small><b>${rows.length}</b></div><div class="lvc lvs"><small>Valor do buy-in</small><b>${brl(b)}</b></div></div>
-  ${rbBox(g0)}<div class="lvb">${(isAd||rows.some(r=>r.p.id===uid))?`<button class="pri" data-clk="1">⏱ Pedir tempo (30s)</button>`:""}${P.some(p=>p.id===uid)?`<button data-rbask="1">➕ Pedir buy-in</button>`:""}</div>${rbMine(g0.id)?`<div class="row between" style="margin:2px 0 6px"><small class="mut">⏳ Pedido enviado: +${rbMine(g0.id).n} aguardando aprovação</small><button data-rbno="${g0.id}~${uid}">Cancelar</button></div>`:""}
+  ${tyBar(false)}${tySetup(g0)}${rbBox(g0)}<div class="lvb">${(isAd||rows.some(r=>r.p.id===uid))?`<button class="pri" data-clk="1">⏱ Pedir tempo (30s)</button>`:""}${P.some(p=>p.id===uid)?`<button data-rbask="1">➕ Pedir buy-in</button>`:""}</div>${rbMine(g0.id)?`<div class="row between" style="margin:2px 0 6px"><small class="mut">⏳ Pedido enviado: +${rbMine(g0.id).n} aguardando aprovação</small><button data-rbno="${g0.id}~${uid}">Cancelar</button></div>`:""}
   ${rows.length?`<div class="lvg">${rows.map((r,i)=>`<div class="lvc${i===0&&r.buys>1?" lead":""}"><div class="lvh">${av(r.p,30)}<b>${esc(r.p.name)}</b></div><div class="ch">${"<i></i>".repeat(r.buys)}</div><small><b style="font-size:15px;color:var(--ink)">${r.buys}</b> buy-in${r.buys>1?"s":""} · ${brl(r.buys*b)}</small></div>`).join("")}</div>`:'<div class="card"><span class="mut">Nenhum buy-in lançado ainda.</span></div>'}
   ${isAd?`<button class="full" data-lvoff="${g0.id}">Encerrar transmissão</button>`:""}`}
 
@@ -357,7 +359,7 @@ function rHome(){
   const last=[...G].sort((a,b)=>b.date.localeCompare(a.date)).find(g=>P.some(p=>calc(g,p.id).res!==null));
   if(last)h+=`<h2 class="ttl">Última noite · ${fd(last.date)}</h2><div class="card">${PH[last.id]?`<img src="${PH[last.id]}" alt="Mesa" style="width:100%;border-radius:14px;margin-bottom:8px">`:""}${P.map(p=>({p,c:calc(last,p.id)})).filter(x=>x.c.res!==null&&x.c.buys>0).sort((a,b)=>b.c.res-a.c.res).map(x=>`<div class="row between" style="padding:6px 0"><span class="row">${av(x.p,32)}${esc(x.p.name)}</span>${sg(x.c.res)}</div>`).join("")}<button class="full" data-nsum="${last.id}">📤 Compartilhar resumo da noite</button>${alNightBtn(last)}</div>`;
   h+=`<h2 class="ttl">📸 Álbum da mesa</h2><div class="card c"><div class="sub">Fotos das noites de jogo, com a moldura do Home Poker para compartilhar.</div><button class="pri full" data-tab="album">Abrir álbum</button></div>`+moreCards();
-  $("#app").innerHTML=grpBalloon()+liveBalloon()+rbBalloon()+payBalloons()+h+pendCard();
+  $("#app").innerHTML=grpBalloon()+liveBalloon()+rbBalloon()+payBalloons()+instCard()+h+pendCard();
 }
 
 /* ---------- Ranking ---------- */
@@ -369,7 +371,7 @@ function rRank(){
   h+=`<div class="card">${st.length?st.map(s=>`<button class="lrow" data-prof="${s.p.id}"><b style="width:26px">${s.pos}º</b>${av(s.p,38)}<span class="grow"><b>${esc(s.p.name)}</b>${form(s.p.id)}<br>${achIcons(s.p.id)}<small class="mut">${s.n} jogos · ${s.w} vitórias</small></span>${sg(s.tot)}</button>`).join(""):'<span class="mut">Nenhum jogador ainda.</span>'}</div>`;
   h+=rankChart(st,gs);
   if(gs.length)h+=`<h2 class="ttl">📈 Evolução semanal</h2><div class="card scroll"><table><tr><th>Jogador</th>${gs.map(g=>`<th>${pd(g.date).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</th>`).join("")}<th>Total</th></tr>${st.map(s=>{let c=0;return`<tr><td>${esc(s.p.name.split(" ")[0])}</td>${gs.map(g=>{const x=calc(g,s.p.id);const ok=x.buys>0&&x.res!==null;if(ok)c+=x.res;return`<td>${ok?sg(x.res):'<span class="mut">—</span>'}</td>`}).join("")}<td><b>${sg(c)}</b></td></tr>`}).join("")}</table></div>`;
-  $("#app").innerHTML=h+gcard()+champs();
+  $("#app").innerHTML=h+gcard()+seChamps()+champs();
 }
 
 /* ---------- Agenda (jogos) ---------- */
@@ -472,13 +474,17 @@ function pixOpen(b,v){const r=P.find(x=>x.id===b)||{},code=pixCode(r.pix,r.name,
 
 /* Presença */
 const rsFor=id=>RS.filter(r=>r.gid===id);
-async function rsSet(id,st){if(!uid||!P.some(p=>p.id===uid))return toast("Crie seu perfil primeiro.");await db.collection("rsvp").doc(id+"~"+uid).set({gid:id,pid:uid,st,at:Date.now()});toast(st==="yes"?"Presença confirmada!":st==="maybe"?"Marcado como talvez.":"Anotado que você não vai.")}
+async function rsSet(id,st){if(!uid||!P.some(p=>p.id===uid))return toast("Crie seu perfil primeiro.");const old=RS.find(r=>r.id===id+"~"+uid),keep=old&&old.st==="yes"&&st==="yes";await db.collection("rsvp").doc(id+"~"+uid).set({gid:id,pid:uid,st,at:keep?old.at:Date.now()});toast(st==="yes"?"Presença confirmada!":st==="maybe"?"Marcado como talvez.":"Anotado que você não vai.")}
+function rsSeats(g){const cap=+g.cap||0,y=rsFor(g.id).filter(r=>r.st==="yes").sort((a,b)=>(a.at||0)-(b.at||0));return{cap,seat:cap?y.slice(0,cap):y,wait:cap?y.slice(cap):[]}}
 function rsCard(g){
   const L=rsFor(g.id),n=s=>L.filter(r=>r.st===s),mine=(L.find(r=>r.pid===uid)||{}).st,can=P.some(p=>p.id===uid),nm=s=>n(s).map(r=>pname(r.pid));
+  const{cap,seat,wait}=rsSeats(g),mi=wait.findIndex(r=>r.pid===uid),full=cap&&seat.length>=cap&&!seat.some(r=>r.pid===uid);
   const pend=P.filter(p=>!p.guest&&!L.some(r=>r.pid===p.id));
-  return`<div class="card"><b>🙋 Você vai?</b>${can?`<div class="n2r">${[["yes","✅ Vou"],["maybe","🤔 Talvez"],["no","❌ Não vou"]].map(([k,l])=>`<button class="${mine===k?"on":""}" data-rs="${k}" data-rsg="${g.id}">${l}</button>`).join("")}</div>`:'<div class="sub">Crie seu perfil para responder.</div>'}
-  <div class="sub"><b>${n("yes").length}</b> vão · ${n("maybe").length} talvez · ${n("no").length} não vão · ${pend.length} sem resposta</div>
-  ${n("yes").length?`<div class="sub">✅ ${nm("yes").map(esc).join(", ")}</div>`:""}${n("maybe").length?`<div class="sub">🤔 ${nm("maybe").map(esc).join(", ")}</div>`:""}${n("no").length?`<div class="sub">❌ ${nm("no").map(esc).join(", ")}</div>`:""}
+  return`<div class="card"><b>🙋 Você vai?</b>${can?`<div class="n2r">${[["yes",full&&mine!=="yes"?"⏳ Entrar na espera":"✅ Vou"],["maybe","🤔 Talvez"],["no","❌ Não vou"]].map(([k,l])=>`<button class="${mine===k?"on":""}" data-rs="${k}" data-rsg="${g.id}">${l}</button>`).join("")}</div>`:'<div class="sub">Crie seu perfil para responder.</div>'}
+  ${cap?`<div class="sub">🪑 <b>${seat.length}/${cap}</b> vagas preenchidas${wait.length?" · "+wait.length+" na espera":""}</div>`:""}${mi>=0?`<div class="bln-w" style="background:#fff1b8;color:#4a3500;border-radius:12px;padding:8px 10px;margin:6px 0">⏳ Você está na lista de espera (posição ${mi+1}). Se alguém desistir, avisamos você.</div>`:""}
+  <div class="sub"><b>${cap?seat.length:n("yes").length}</b> ${cap?"confirmados":"vão"} · ${n("maybe").length} talvez · ${n("no").length} não vão · ${pend.length} sem resposta</div>
+  ${seat.length?`<div class="sub">✅ ${seat.map(r=>esc(pname(r.pid))).join(", ")}</div>`:""}${wait.length?`<div class="sub">⏳ Espera: ${wait.map((r,i)=>(i+1)+"º "+esc(pname(r.pid))).join(", ")}</div>`:""}${n("maybe").length?`<div class="sub">🤔 ${nm("maybe").map(esc).join(", ")}</div>`:""}${n("no").length?`<div class="sub">❌ ${nm("no").map(esc).join(", ")}</div>`:""}
+  ${isAd?`<div class="row" style="gap:6px;margin-top:6px"><input type="number" id="capv" min="0" max="99" inputmode="numeric" class="grow" placeholder="Vagas da mesa (0 = sem limite)" value="${cap||""}"><button data-capset="${g.id}">Definir vagas</button></div>`:""}
   ${isAd&&pend.length?`<details><summary class="mut">Quem ainda não respondeu</summary>${pend.map(p=>{const ph=waNum(p.phone);return`<div class="row between" style="padding:4px 0"><span>${esc(p.name)}</span>${ph?`<a class="wa" href="https://wa.me/${ph}?text=${encodeURIComponent("Fala "+p.name.split(" ")[0]+"! Vai ter poker "+fd(g.date)+". Confirma sua presença no app: https://fabriciobqueiroz.github.io/Poker/")}" target="_blank" rel="noopener">Lembrar</a>`:'<span class="mut">sem WhatsApp</span>'}</div>`}).join("")}</details>`:""}</div>`}
 /* Anfitrião */
 function hostLast(){const m={};[...G].sort((a,b)=>a.date.localeCompare(b.date)).forEach(g=>{if(g.host)m[g.host]=g.date});return m}
@@ -508,10 +514,10 @@ async function exAdd(id){if(!uid||!P.some(p=>p.id===uid))return toast("Crie seu 
 
 /* Mãos memoráveis */
 const hvFor=id=>HV.filter(v=>v.hid===id);
-const hdM=h=>{const g=G.find(x=>x.id===h.gid);return g?mk(g):ymd(new Date(h.at||Date.now())).slice(0,7)};
+const hdD=h=>{const g=G.find(x=>x.id===h.gid);return g?g.date:ymd(new Date(h.at||Date.now()))};
 async function hiLoad(){if(HIL)return;HIL=1;try{const r=await sb.from("docs").select("id,data").eq("collection",Q("handimg"));if(!r.error){(r.data||[]).forEach(d=>HI[d.id]=d.data.img);render()}}catch(e){HIL=0}}
 function rHands(){
-  hiLoad();const ns=nts(),can=P.some(p=>p.id===uid),m=curM(),all=HD.filter(h=>m==="all"||hdM(h)===m).map(h=>({h,v:hvFor(h.id).length})).sort((a,b)=>b.v-a.v||(b.h.at||0)-(a.h.at||0));
+  hiLoad();const ns=nts(),can=P.some(p=>p.id===uid),m=curM(),all=HD.filter(h=>perOk(hdD(h))).map(h=>({h,v:hvFor(h.id).length})).sort((a,b)=>b.v-a.v||(b.h.at||0)-(a.h.at||0));
   let h=`<div class="row between"><button data-tab="home">‹ Início</button><h1 class="big">Mãos</h1></div><div class="sub">Bad beats, blefes e jogadas para contar depois. A mais votada do mês ganha o troféu.</div>`;
   if(can)h+=`<div class="card"><b>+ Registrar uma mão</b><div style="display:grid;gap:8px;margin-top:8px"><input type="text" id="hdt" placeholder="Título (ex.: River de sorte)" maxlength="60"><textarea id="hdx" rows="3" placeholder="Conte como foi…" maxlength="400"></textarea><select id="hdg">${ns.map(g=>`<option value="${g.id}">${nlab(g)}</option>`).join("")}<option value="">Sem noite específica</option></select><input type="file" id="hdf" accept="image/*"><button class="pri" data-hdadd="1">Publicar mão</button></div></div>`;
   h+=msel()+`<h2 class="ttl">Mãos · ${mname(m)}</h2>`;
@@ -561,6 +567,62 @@ async function pushOff(){try{if(PSUB){const id=psId(PSUB);await sb.from("docs").
 function pushCard(){const s=pushState(),b={ios:'<div class="sub">No iPhone/iPad, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra o app pelo ícone novo e volte aqui para ativar.</div>',no:'<div class="sub">Este navegador não suporta notificações.</div>',denied:'<div class="sub">As notificações estão bloqueadas. Libere nas configurações do navegador ou do aparelho.</div>',off:'<div class="sub">Receba aviso quando alguém pedir tempo, o jogo começar, um rebuy for aprovado e para confirmar presença.</div><button class="pri full" data-pushon="1">Ativar notificações</button>',on:'<div class="sub">✅ Ativadas neste aparelho.</div><button class="full" data-pushoff="1">Desativar</button>'}[s];return`<div class="card"><b>🔔 Notificações</b>${b}</div>`}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(()=>pushInit()).catch(()=>{})});
 
+/* ---------- Tema e instalação ---------- */
+const THM=()=>ls.get("theme")||"auto";
+function themeApply(t){const r=document.documentElement;if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme;const dk=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#18233a":"#ffffff"}
+function themeSet(t){ls.set("theme",t);themeApply(t);render()}
+const themeCard=()=>{const t=THM();return`<div class="card"><b>🎨 Aparência</b><div class="n2r">${[["auto","Automático"],["light","☀️ Claro"],["dark","🌙 Escuro"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-theme="${k}">${l}</button>`).join("")}</div><div class="sub">Automático segue o modo do seu aparelho.</div></div>`};
+let DEFER=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFER=e;if(tab==="home"||tab==="prof")render()});
+window.addEventListener("appinstalled",()=>{DEFER=null;render()});
+function instBody(){if(isSA)return"";if(DEFER)return'<div class="sub">Instale o app para abrir em tela cheia, receber notificações e ter um ícone na tela inicial.</div><button class="pri full" data-install="1">Instalar o app</button>';if(isIOS)return'<div class="sub">No iPhone ou iPad:</div><ol class="n2o"><li>Toque em <b>Compartilhar</b> <span class="n2i">⬆️</span> (na barra do Safari).</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> e abra o app pelo novo ícone.</li></ol>';return'<div class="sub">No menu do navegador (⋮), escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div>'}
+function instCard(force){if(isSA)return"";if(!force&&ls.get("instx")==="1")return"";return`<div class="card"><b>📲 Instale o app</b>${instBody()}${force?"":'<button class="full" data-instx="1">Agora não</button>'}</div>`}
+themeApply(THM());
+if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(THM()==="auto")themeApply("auto")})}catch(e){}
+
+/* ---------- Estatísticas completas e cara a cara ---------- */
+const allG=()=>[...G].sort((a,b)=>a.date.localeCompare(b.date));
+function xstats(pid){let pod=0,ls0=0,wl=0,tn=0;const mo={};allG().forEach(g=>{const c=calc(g,pid);if(!(c.buys>0&&c.res!==null))return;tn++;const rk=P.map(q=>({id:q.id,r:calc(g,q.id)})).filter(x=>x.r.buys>0&&x.r.res!==null).sort((a,b)=>b.r.res-a.r.res);const i=rk.findIndex(x=>x.id===pid);if(i<3&&c.res>0)pod++;if(c.res<0){ls0++;wl=Math.max(wl,ls0)}else ls0=0;mo[mk(g)]=(mo[mk(g)]||0)+c.res});const ms=Object.entries(mo).sort((a,b)=>b[1]-a[1]);return{pod,wl,tn,bm:ms[0],wm:ms.length>1?ms[ms.length-1]:null}}
+function h2h(pid){return P.filter(q=>q.id!==pid).map(q=>{let n=0,w=0,l=0,sa=0,sb=0;allG().forEach(g=>{const a=calc(g,pid),b=calc(g,q.id);if(!(a.buys>0&&a.res!==null&&b.buys>0&&b.res!==null))return;n++;sa+=a.res;sb+=b.res;if(a.res>b.res)w++;else if(b.res>a.res)l++});return{q,n,w,l,d:sa}}).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||b.d-a.d)}
+function statExtra(pid){const p=P.find(x=>x.id===pid);if(!p)return"";const s=xstats(pid);if(!s.tn)return"";const box=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`,mm=m=>m?mname(m[0])+" ("+(m[1]>0?"+":"")+brl(m[1])+")":"—";
+  const H=h2h(pid);
+  return`<div class="card"><b>📊 Histórico completo</b><div class="sub">Considera todas as noites, não só o período filtrado.</div><div class="row" style="justify-content:center;margin-top:8px">${box("Noites no pódio (lucro)",s.pod)}${box("Pior sequência de derrotas",s.wl)}${box("Melhor mês",mm(s.bm))}${box("Pior mês",mm(s.wm&&s.wm[1]<0?s.wm:null))}</div></div>`+(H.length?`<div class="card"><b>🤝 Cara a cara</b><div class="sub">Noites em que os dois jogaram: quem terminou à frente. O saldo é de ${esc(p.nick||p.name.split(" ")[0])} nessas noites.</div><div class="scroll"><table><tr><th>Adversário</th><th>Noites</th><th>V × D</th><th>Saldo</th></tr>${H.map(x=>`<tr><td>${esc(x.q.nick||x.q.name.split(" ")[0])}</td><td>${x.n}</td><td>${x.w} × ${x.l}</td><td>${sg(x.d)}</td></tr>`).join("")}</table></div></div>`:"")}
+
+/* ---------- Temporadas ---------- */
+let SE=[];
+const seSorted=()=>[...SE].sort((a,b)=>a.start.localeCompare(b.start));
+function seRange(s){const l=seSorted(),i=l.findIndex(x=>x.id===s.id),n=l[i+1];let e="9999-12-31";if(n){const d=pd(n.start);d.setDate(d.getDate()-1);e=ymd(d)}return[s.start,e]}
+const seG=s=>{const[a,b]=seRange(s);return G.filter(g=>g.date>=a&&g.date<=b)};
+function perOk(d){const m=curM();if(m==="all")return true;if(m.startsWith("s:")){const s=SE.find(x=>x.id===m.slice(2));if(!s)return false;const[a,b]=seRange(s);return d>=a&&d<=b}return d.slice(0,7)===m}
+function seTop(gs){return P.map(p=>{let t=0,n=0;gs.forEach(g=>{const c=calc(g,p.id);if(c.buys>0&&c.res!==null){t+=c.res;n++}});return{p,t,n}}).filter(x=>x.n).sort((a,b)=>b.t-a.t||b.n-a.n)}
+function seChamps(){if(!SE.length)return"";const today=ymd(new Date()),rows=seSorted().reverse().map(s=>{const[a,b]=seRange(s),gs=seG(s),top=seTop(gs),w=top[0],cur=today>=a&&today<=b;return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row between"><b>${esc(s.name)}</b><small class="mut">${cur?"em andamento":"encerrada"} · ${gs.filter(g=>P.some(p=>calc(g,p.id).res!==null)).length} noites</small></div>${w?`<div class="row between" style="padding-top:4px"><span class="row">${cur?"🥇":"🏆"} ${av(w.p,32)}${esc(w.p.name)}</span>${sg(w.t)}</div>${top[1]?`<div class="sub">2º ${esc(top[1].p.nick||top[1].p.name.split(" ")[0])} ${sg(top[1].t)}${top[2]?" · 3º "+esc(top[2].p.nick||top[2].p.name.split(" ")[0])+" "+sg(top[2].t):""}</div>`:""}`:'<div class="sub">Sem resultados ainda.</div>'}</div>`}).join("");return`<h2 class="ttl">🏆 Temporadas</h2><div class="card">${rows}</div>`}
+function seCard(){if(!isAd||!GRP)return"";const l=seSorted().reverse();return`<div class="card"><b>🏆 Temporadas</b><div class="sub">Uma temporada vai da data de início até o dia antes da próxima. O ranking pode ser filtrado por temporada.</div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><input type="text" id="sen" class="grow" placeholder="Nome (ex.: Temporada 2027)" maxlength="40"><input type="date" id="sed" value="${ymd(new Date())}"><button class="pri" data-seadd="1">Criar</button></div>${l.map(s=>`<div class="row between" style="padding:6px 0"><span><b>${esc(s.name)}</b><br><small class="mut">desde ${fd(s.start)}</small></span><button data-sedel="${s.id}">Excluir</button></div>`).join("")}</div>`}
+async function seAdd(){if(!isAd)return;const n=($("#sen").value||"").trim(),d=$("#sed").value;if(!n||!d)return toast("Informe o nome e a data de início.");await db.collection("seasons").add({name:n,start:d});toast("Temporada criada.")}
+
+/* ---------- Torneio / blinds ---------- */
+let TYS=[],tyT=null,tyP=null,tyShow=-1;
+const BL=[[25,50],[50,100],[75,150],[100,200],[150,300],[200,400],[300,600],[400,800],[500,1000],[750,1500],[1000,2000],[1500,3000],[2000,4000]];
+const TYP={turbo:{m:10,b:5},normal:{m:15,b:10},lento:{m:20,b:10}};
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function tyBuild(k){const p=TYP[k]||TYP.normal,o=[];BL.forEach((x,i)=>{o.push({sb:x[0],bb:x[1],m:p.m});if((i+1)%4===0&&i<BL.length-1)o.push({brk:1,m:p.b})});return o}
+function tyParse(txt,m){const o=[];String(txt||"").split(/\n/).forEach(l=>{l=l.trim().toLowerCase();if(!l)return;if(/^(intervalo|pausa|break)/.test(l)){o.push({brk:1,m:+((l.match(/\d+/)||[10])[0])});return}const x=l.match(/^(\d+)\s*[\/x-]\s*(\d+)(?:\D+(\d+))?/);if(x){const e={sb:+x[1],bb:+x[2],m:m||15};if(x[3])e.a=+x[3];o.push(e)}});return o}
+const tyOf=gid=>TYS.find(t=>t.id===gid);
+const tyLbl=l=>l.brk?"☕ "+l.m+" min":l.sb+" / "+l.bb+(l.a?" · ante "+l.a:"");
+function tyNow(T){const L=(T&&T.lv)||[];if(!L.length)return null;let idx=Math.min(T.idx||0,L.length-1),t0=T.t0||0,rem;const dur=i=>L[i].m*60000;if(T.paused!=null&&T.paused!==undefined)rem=T.paused;else{rem=dur(idx)-(sNow()-t0);while(rem<=0&&idx<L.length-1){t0+=dur(idx);idx++;rem=dur(idx)-(sNow()-t0)}}rem=Math.max(0,rem);return{idx,rem,L,lvl:L[idx],next:L[idx+1]||null,dur:dur(idx),paused:T.paused!=null,t0,num:L.slice(0,idx+1).filter(x=>!x.brk).length}}
+function tyBar(tv){const g=liveG();if(!g)return"";const T=tyOf(g.id),n=tyNow(T);if(!n)return"";const l=n.lvl;
+  return`<div class="tyc${l.brk?" tybk":""}${tv?" tytv":""}"><div class="tyl"><small>${l.brk?"INTERVALO":"NÍVEL "+n.num}</small><b>${l.brk?"☕ "+l.m+" min":tyLbl(l)}</b></div><div class="tyt"><b class="tym">${mmss(n.rem)}</b>${n.paused?"<small>⏸ pausado</small>":""}</div><div class="tyn"><small>PRÓXIMO</small><b>${n.next?tyLbl(n.next):"último nível"}</b></div><div class="typr"><i style="width:${Math.min(100,100*(1-n.rem/n.dur)).toFixed(1)}%"></i></div>${isAd&&!tv?`<div class="tyctl"><button data-tyact="prev">◀ Voltar</button><button data-tyact="pause">${n.paused?"Retomar":"Pausar"}</button><button data-tyact="next">Avançar ▶</button><button data-tyact="end">Encerrar</button></div>`:""}</div>`}
+function tySetup(g){if(!isAd||tyOf(g.id))return"";return`<div class="card"><b>🏆 Modo torneio (blinds)</b><div class="sub">Relógio de níveis sincronizado na tela de todos. Escolha o ritmo:</div><div class="n2r"><button class="pri" data-tystart="turbo">Turbo<br><small>10 min</small></button><button class="pri" data-tystart="normal">Normal<br><small>15 min</small></button><button class="pri" data-tystart="lento">Lento<br><small>20 min</small></button></div><details><summary class="mut">Personalizar níveis</summary><div style="display:grid;gap:8px;margin-top:8px"><textarea id="tycx" rows="6" placeholder="Um nível por linha:\n25/50\n50/100\nintervalo 10\n100/200 ante 25"></textarea><input type="number" id="tycm" min="1" max="120" value="15" placeholder="Minutos por nível"><button class="pri" data-tystart="custom">Iniciar com meus níveis</button></div></details></div>`}
+async function tySave(gid,o){await db.collection("tourney").doc(gid).set(o)}
+async function tyAct(a,arg){const g=liveG();if(!g||!isAd)return;const T=tyOf(g.id);
+  if(a==="start"){const lv=arg==="custom"?tyParse(($("#tycx")||{}).value,+($("#tycm")||{}).value||15):tyBuild(arg);if(!lv.some(x=>!x.brk))return toast("Informe ao menos um nível, por exemplo 25/50.");tyShow=-1;await tySave(g.id,{lv,idx:0,t0:Math.round(sNow()),paused:null});toast("Torneio iniciado.");return}
+  if(!T)return;const n=tyNow(T),{id:_,...d}=T;
+  if(a==="end"){await db.collection("tourney").doc(g.id).delete();tyShow=-1;toast("Torneio encerrado.");return}
+  if(a==="pause"){if(n.paused){await tySave(g.id,{...d,idx:n.idx,t0:Math.round(sNow()-(n.dur-n.rem)),paused:null})}else await tySave(g.id,{...d,idx:n.idx,t0:n.t0,paused:Math.round(n.rem)});return}
+  if(a==="next"||a==="prev"){const i=Math.max(0,Math.min(n.L.length-1,n.idx+(a==="next"?1:-1)));await tySave(g.id,{...d,idx:i,t0:Math.round(sNow()),paused:n.paused?n.L[i].m*60000:null})}}
+function tyBeep(brk){ckBeep(brk?520:880,.25);setTimeout(()=>ckBeep(brk?520:1100,.35),320);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function tyTick(){const els=document.querySelectorAll(".tyc");if(!els.length)return;const g=liveG(),T=g&&tyOf(g.id),n=tyNow(T);if(!n)return;if(tyShow!==n.idx){const was=tyShow;tyShow=n.idx;if(was>=0){tyBeep(n.lvl.brk);render();return}}els.forEach(e=>{const m=e.querySelector(".tym");if(m)m.textContent=mmss(n.rem);const pr=e.querySelector(".typr i");if(pr)pr.style.width=Math.min(100,100*(1-n.rem/n.dur)).toFixed(1)+"%"})}
+async function tyPull(){if(tab!=="live"||document.hidden||!GRP)return;try{const r=await sb.from("docs").select("id,data").eq("collection",Q("tourney"));if(r.error)return;const x=(r.data||[]).map(d=>({id:d.id,...d.data}));if(JSON.stringify(x)!==JSON.stringify(TYS)){TYS=x;render()}}catch(e){}}
+
 /* ---------- Eventos ---------- */
 let invT=null;document.addEventListener("input",e=>{const t=e.target;if(t.id!=="invq")return;clearTimeout(invT);invT=setTimeout(async()=>{const q=t.value.trim(),box=$("#invres");if(!box)return;if(q.length<3){box.innerHTML="";return}const r=await sb.rpc("search_users",{p_group:GRP,p_q:q});box.innerHTML=r.error?'<div class="mut">Erro na busca.</div>':(r.data||[]).length?r.data.map(u=>`<div class="row between" style="padding:6px 0"><span><b>${esc(u.name)}</b>${u.nick?` <small class="mut">${esc(u.nick)}</small>`:""}</span><button class="pri" data-invu="${u.id}|${esc(u.name)}">Convidar</button></div>`).join(""):'<div class="mut" style="margin-top:6px">Ninguém encontrado. Envie o link ou o QR Code.</div>'},300)});
 document.addEventListener("change",e=>{if(e.target.id==="exg"){EXG=e.target.value;render()}});
@@ -569,8 +631,16 @@ document.addEventListener("click",async e=>{
   if(!isAd&&(D.rbok||D.buy||D.close||D.pay||D.rmphoto||D.reopen||D.delp||D.delg||t.id==="addp"||t.id==="mkg"))return toast("Apenas administradores podem fazer isso.");
   try{
     if(t.id==="fab"){tab="game";render();window.scrollTo(0,0)}
+    else if(D.theme){themeSet(D.theme)}
+    else if(D.install){if(DEFER){DEFER.prompt();try{await DEFER.userChoice}catch(e){}DEFER=null;render()}}
+    else if(D.instx){ls.set("instx","1");render()}
+    else if(D.tystart){await tyAct("start",D.tystart)}
+    else if(D.tyact){await tyAct(D.tyact)}
+    else if(D.seadd){await seAdd()}
+    else if(D.sedel){if(!isAd)return;await db.collection("seasons").doc(D.sedel).delete();toast("Temporada excluída.")}
     else if(D.pushon){await pushOn()}
     else if(D.pushoff){await pushOff()}
+    else if(D.capset){if(!isAd)return;const g=G.find(x=>x.id===D.capset),v=Math.max(0,Math.min(99,Math.round(+$("#capv").value||0)));if(!g)return;const n=structuredClone(g);if(v)n.cap=v;else delete n.cap;await saveG(n);toast(v?"Mesa com "+v+" vagas.":"Sem limite de vagas.")}
     else if(D.rs){await rsSet(D.rsg,D.rs)}
     else if(D.hset){if(!isAd)return toast("Apenas administradores podem fazer isso.");await hostSet(D.hset)}
     else if(D.pixq){const[b,v]=D.pixq.split("|");pixOpen(b,+v)}
@@ -693,7 +763,7 @@ function loginView(){$("#nav").innerHTML="";$("#fab").hidden=true;$("#app").inne
   sub("players",x=>{PL=x;PLr=1;rebuildP()});
   sub("guests",x=>{GU=x.map(g=>({...g,guest:true}));rebuildP()});
   sub("games",x=>G=x);
-  sub("pays",x=>PY=x);sub("rebuys",x=>RB=x);sub("rsvp",x=>RS=x);sub("hands",x=>HD=x);sub("handvotes",x=>HV=x);sub("expenses",x=>EX=x);
+  sub("pays",x=>PY=x);sub("rebuys",x=>RB=x);sub("rsvp",x=>RS=x);sub("hands",x=>HD=x);sub("handvotes",x=>HV=x);sub("expenses",x=>EX=x);sub("seasons",x=>SE=x);sub("tourney",x=>TYS=x);
   sub("photos",x=>{PH={};x.forEach(d=>PH[d.id]=d.img)});
   setInterval(async()=>{if(document.hidden)return;try{if(await loadMembers())render()}catch(e){}},30000);
   setInterval(async()=>{if(document.hidden)return;try{const k=JSON.stringify(INV);await loadGroups();if(JSON.stringify(INV)!==k)render()}catch(e){}},60000);
