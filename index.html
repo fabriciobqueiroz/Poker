@@ -56,6 +56,7 @@ button.ghost{border:2px solid var(--navy);background:transparent;color:var(--nav
 .prof .av{margin:-48px auto 0;display:flex;border:5px solid var(--card)}
 .s3{display:flex;justify-content:space-around;text-align:center;margin:12px 0}.s3 b{display:block;font-size:26px;font-weight:800;color:var(--navy)}.s3 small{color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-size:12px}
 @media (prefers-color-scheme:dark){.s3 b{color:#fff}}
+.clk{position:fixed;z-index:60;color:#fff;font-weight:800;text-align:center}.clk.bar{top:env(safe-area-inset-top,0px);left:0;right:0;background:#f79014;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;font-size:15px}.clk.bar .ckn{font-size:22px}.clk.full,.clk.end{inset:0;background:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}.clk.end{background:#7f1d1d}.ckbig{font-size:46vw;line-height:1;font-weight:900}.clk.full .ckn{animation:ckp 1s ease-in-out infinite}.ckw{font-size:5vw}@keyframes ckp{50%{transform:scale(1.08)}}.clkb{background:#fff;color:#15223a;border:0;border-radius:14px;padding:10px 16px;font-weight:800;font-size:15px}.clk.full .clkb{margin-top:16px;font-size:18px}
 .lvg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.lvc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;min-width:0}.lvc.top{border:2px solid var(--sky)}.lvc .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.lvc .ch{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}.lvc .ch i{width:16px;height:16px;border-radius:50%;border:2px dashed var(--sky);background:var(--soft);display:inline-block}.lvc.top .ch i{background:var(--sky);border-color:var(--navy)}.lvs b{display:block;font-size:22px;font-weight:800}.lvs small{color:var(--mut);font-size:12px}
 .stat{background:var(--soft);border-radius:14px;padding:8px 12px}.stat small{display:block;color:var(--mut);font-size:12px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
@@ -178,9 +179,42 @@ function gcard(){const gs=GF().filter(g=>P.some(p=>calc(g,p.id).res!==null));if(
 function champs(){const ms=months().filter(m=>m<ymd(new Date()).slice(0,7));if(!ms.length)return"";const rows=ms.map(m=>{const gs=G.filter(g=>mk(g)===m),w=P.map(p=>{let t=0,n=0;gs.forEach(g=>{const c=calc(g,p.id);if(c.buys>0&&c.res!==null){t+=c.res;n++}});return{p,t,n}}).filter(x=>x.n).sort((a,b)=>b.t-a.t)[0];return w?`<div class="row between" style="padding:6px 0"><span class="row">${av(w.p,32)}${esc(w.p.name)}</span><span class="mut">${mname(m)} ${sg(w.t)}</span></div>`:""}).join("");return rows?`<h2 class="ttl">🏆 Campeões por mês</h2><div class="card">${rows}</div>`:""}
 /* ---------- Transmissão ao vivo dos buy-ins ---------- */
 const liveG=()=>G.find(g=>g.live&&!g.closed);
-function lvStop(){if(lvT){clearInterval(lvT);lvT=null}LV=null}
+function lvStop(){if(lvT){clearInterval(lvT);lvT=null}LV=null;ckStop()}
 async function lvPull(){const id=(LV&&LV.id)||(liveG()||{}).id;if(!id||tab!=="live"||document.hidden)return;try{const r=await sb.from("docs").select("data").eq("collection","games").eq("id",id).single();if(!r.error&&r.data&&tab==="live"){LV={id,...r.data.data};rLive()}}catch(e){}}
-function lvStart(){if(lvT)return;lvPull();lvT=setInterval(lvPull,4000)}
+function lvStart(){if(lvT)return;lvPull();lvT=setInterval(lvPull,4000);ckStart()}
+/* ---------- Cronômetro "pedir tempo" ---------- */
+let CK=null,ckOff=0,ckT=null,ckP=null,ckCh=null,ckLast=-1,ckMode="",ckAu=null;
+const sNow=()=>Date.now()+ckOff,ckId=()=>{const g=liveG();return g?g.id:null};
+function ckBeep(f,d){try{ckAu=ckAu||new(window.AudioContext||window.webkitAudioContext)();if(ckAu.state==="suspended")ckAu.resume();const o=ckAu.createOscillator(),g=ckAu.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ckAu.destination);o.start();o.stop(ckAu.currentTime+d)}catch(e){}}
+async function ckSync(){try{const t0=Date.now(),r=await sb.rpc("server_ms");if(r&&r.data)ckOff=Number(r.data)-(t0+Date.now())/2}catch(e){}}
+function ckSet(d){CK=d&&!d.off?d:null;ckTick()}
+async function ckPull(){const id=ckId();if(!id||tab!=="live"||document.hidden)return;try{const r=await sb.from("docs").select("data").eq("collection","clock").eq("id",id);if(!r.error)ckSet(r.data&&r.data[0]?r.data[0].data:null)}catch(e){}}
+function ckStart(){if(ckT)return;ckSync().then(ckPull);ckT=setInterval(ckTick,250);ckP=setInterval(ckPull,2000);if(!ckCh)try{ckCh=sb.channel("ck-live").on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"collection=eq.clock"},p=>{const r=p&&p.new;if(r&&r.id===ckId())ckSet(r.data)}).subscribe()}catch(e){}}
+function ckStop(){clearInterval(ckT);clearInterval(ckP);ckT=ckP=null;if(ckCh){try{sb.removeChannel(ckCh)}catch(e){}ckCh=null}CK=null;ckLast=-1;ckHide()}
+function ckHide(){const el=$("#clk");if(el)el.remove();ckMode=""}
+function ckTick(){
+  if(!CK||tab!=="live"){ckHide();return}
+  const rem=CK.dur-(sNow()-CK.start)/1000;
+  if(rem<-4||rem>CK.dur+5){ckHide();return}
+  const s=Math.max(0,Math.ceil(rem)),mode=rem<=0?"end":rem<=10?"full":"bar",mine=CK.by===uid||isAd;
+  let el=$("#clk");
+  if(!el||ckMode!==mode){ckHide();ckMode=mode;el=document.createElement("div");el.id="clk";el.className="clk "+mode;
+    const who=esc(CK.name||"Jogador"),off=mine&&mode!=="end"?`<button class="clkb" data-ckoff="1">Ação feita</button>`:"";
+    el.innerHTML=mode==="bar"?`<span>⏱ Tempo pedido por <b>${who}</b></span><b class="ckn">${s}s</b>${off}`:mode==="full"?`<div class="ckw">⏱ Tempo pedido por ${who}</div><div class="ckn ckbig">${s}</div><div class="ckw">Hora de agir!</div>${off}`:`<div class="ckbig" style="font-size:18vw">TEMPO ESGOTADO</div>`;
+    document.body.appendChild(el)}
+  const n=el.querySelector(".ckn");if(n)n.textContent=mode==="bar"?s+"s":s;
+  if(s!==ckLast){ckLast=s;if(mode==="full"){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}ckBeep(s<=3?880:660,.12)}else if(mode==="end"){try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}ckBeep(440,.6)}}
+}
+async function ckAsk(){
+  const id=ckId();if(!id)return toast("Não há jogo ao vivo.");
+  const g=(LV&&LV.id===id)?LV:G.find(x=>x.id===id),pl=P.find(p=>p.id===uid);
+  if(!isAd&&!(pl&&g&&calc(g,uid).buys>0))return toast("Só quem está jogando pode pedir tempo.");
+  if(CK&&sNow()-CK.start<(CK.dur+4)*1000)return toast("Já há um tempo em andamento.");
+  const d={by:uid,name:(pl&&(pl.nick||pl.name))||"Administrador",start:Math.round(sNow()),dur:30,off:false};
+  ckBeep(1,.01);ckSet(d);
+  try{const r=await sb.from("docs").upsert({collection:"clock",id,data:d});if(r&&r.error)throw r.error}catch(e){toast("Não foi possível enviar o pedido de tempo.")}
+}
+async function ckCancel(){const id=ckId();if(!CK||!id)return;const d={...CK,off:true};ckSet(null);try{await sb.from("docs").upsert({collection:"clock",id,data:d})}catch(e){}}
 function liveBalloon(){const g=liveG();if(!g)return"";const n=P.reduce((s,p)=>s+calc(g,p.id).buys,0);return bln("r","🔴","Jogo ao vivo agora",`${fd(g.date)} · ${n} buy-in${n===1?"":"s"} até agora`,`<button class="m" data-lv="1">Acompanhar ao vivo</button>`)}
 function liveCard(g){return`<div class="card"><b>📡 Transmissão ao vivo</b><div class="sub">Mostra os buy-ins deste jogo em tempo real para todos os jogadores.</div>${g.live?`<button class="pri full" data-lv="1">Ver como os jogadores veem</button><button class="full" data-lvoff="${g.id}">Encerrar transmissão</button>`:`<button class="pri full" data-lvon="${g.id}">Iniciar transmissão</button>`}</div>`}
 function rLive(){
@@ -193,6 +227,7 @@ function rLive(){
   const tb=rows.reduce((s,r)=>s+r.buys,0),sx=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`;
   $("#app").innerHTML=head+`<h1 class="big">Jogo de ${fd(g.date)}</h1><div class="sub">Atualiza sozinho a cada poucos segundos.</div>
   <div class="lvg"><div class="lvc lvs"><small>Total em jogo</small><b>${brl(tb*b)}</b></div><div class="lvc lvs"><small>Buy-ins · jogadores</small><b>${tb} · ${rows.length}</b></div></div>
+  ${(isAd||rows.some(r=>r.p.id===uid))?`<button class="pri full" data-clk="1" style="margin:2px 0 4px">⏱ Pedir tempo (30s)</button>`:""}
   ${rows.length?`<div class="lvg">${rows.map((r,i)=>`<div class="lvc${i===0&&r.buys>1?" top":""}"><div class="row" style="gap:8px;flex-wrap:nowrap">${av(r.p,28)}<span class="nm">${esc(r.p.name)}</span></div><div class="ch">${"<i></i>".repeat(r.buys)}</div><small class="mut">${r.buys} buy-in${r.buys>1?"s":""} · ${brl(r.buys*b)}</small></div>`).join("")}</div>`:'<div class="card"><span class="mut">Nenhum buy-in lançado ainda.</span></div>'}
   ${isAd?`<button class="full" data-lvoff="${g0.id}">Encerrar transmissão</button>`:""}`}
 
@@ -318,6 +353,8 @@ document.addEventListener("click",async e=>{
     else if(D.buy){const[id,n]=D.buy.split("|");const c=calc(G.find(x=>x.id===gid),id);await patchRow(id,{buys:Math.max(0,c.buys+ +n)})}
     else if(D.lvon){if(!isAd)return;for(const o of G.filter(x=>x.live&&x.id!==D.lvon)){const m=structuredClone(o);m.live=false;await saveG(m)}const n=structuredClone(G.find(x=>x.id===D.lvon));n.live=true;await saveG(n);toast("Transmissão iniciada. Os jogadores veem o aviso na tela inicial.")}
     else if(D.lvoff){if(!isAd)return;const n=structuredClone(G.find(x=>x.id===D.lvoff));n.live=false;await saveG(n);toast("Transmissão encerrada.");if(tab==="live"){tab="game";gid=D.lvoff;render()}}
+    else if(D.clk){await ckAsk()}
+    else if(D.ckoff){await ckCancel()}
     else if(D.lv){tab="live";render();window.scrollTo(0,0)}
     else if(D.close){const g=G.find(x=>x.id===D.close),pl=P.filter(p=>calc(g,p.id).buys>0);if(!pl.length)return toast("Lance os buy-ins antes de encerrar.");if(potOf(g)>0&&!g.potWinner)return toast("Escolha quem ganhou o pote final.");if(pl.some(p=>calc(g,p.id).chips===null))return toast("Informe as fichas finais de todos que jogaram.");const df=pl.reduce((s,p)=>s+calc(g,p.id).res,0);if(Math.abs(df)>0.004&&ask!=="close"){ask="close";render();return}ask=null;const n=structuredClone(g);n.closed=true;n.live=false;await saveG(n);toast("Jogo encerrado.")}
     else if(D.pay){const[i,...r]=D.pay.split("|"),k=r.join("|"),n=structuredClone(G.find(x=>x.id===i));n.paid={...(n.paid||{})};if(n.paid[k])delete n.paid[k];else n.paid[k]=true;await saveG(n);const [pa,pb]=k.split("|");const py=PY.find(y=>y.id===i+"~"+pa+"~"+pb);if(py&&!n.paid[k])await db.collection("pays").doc(py.id).delete()}
