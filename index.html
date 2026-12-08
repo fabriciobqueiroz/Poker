@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="app-ver" content="20261208-1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Game Poker</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -425,6 +426,11 @@ function loginView(){$("#nav").innerHTML="";$("#fab").hidden=true;$("#app").inne
   sub("photos",x=>{PH={};x.forEach(d=>PH[d.id]=d.img)});
   render();
 })();
+
+/* ---------- Atualização automática (evita versão antiga em cache) ---------- */
+(function(){const cur=(document.querySelector('meta[name="app-ver"]')||{}).content;if(!cur)return;
+ async function chk(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text(),m=t.match(/name="app-ver" content="([^"]+)"/);if(m&&m[1]!==cur){const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u.toString())}}catch(e){}}
+ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();
 </script>
 </body>
 </html>
