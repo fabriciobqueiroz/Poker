@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="20261209-1">
+<meta name="app-ver" content="20261228-1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Game Poker</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -80,6 +80,7 @@ button.ghost{border:2px solid var(--navy);background:transparent;color:var(--nav
 .wa{background:#25d366;color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;text-decoration:none;display:inline-block}
 .tyc{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 10px;align-items:center;background:linear-gradient(160deg,var(--navy2),var(--sky));color:#fff;border-radius:18px;padding:12px 14px;margin:10px 0}.tyc small{display:block;opacity:.85;font-size:11px;letter-spacing:.5px}.tyc b{display:block}.tyl b{font-size:22px;font-weight:800}.tym{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}.tyt{text-align:center}.tyn{text-align:right}.tyn b{font-size:16px}.typr{grid-column:1/-1;height:6px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}.typr i{display:block;height:100%;background:#fff;transition:width 1s linear}.tyc.tybk{background:linear-gradient(160deg,#b45309,var(--or))}.tyctl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.tyctl button{flex:1;padding:8px 2px;font-size:12px;white-space:nowrap}.tyc.tytv{margin:0;padding:6px 12px}.tytv .tyl b{font-size:clamp(14px,3.4vh,26px)}.tytv .tym{font-size:clamp(20px,5vh,40px)}.tytv .tyn b{font-size:clamp(12px,2.6vh,20px)}
 textarea{width:100%;max-width:100%;box-sizing:border-box;font:inherit}.card div[style*="display:grid"]{grid-template-columns:minmax(0,1fr)}.card input,.card select,.card textarea{min-width:0;max-width:100%;box-sizing:border-box}.cdt{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:46px;background:#fff;color:#111827;border-radius:8px;font-weight:800;font-size:17px;border:1px solid #cbd5e1;padding:0 3px;gap:1px}.cdt.r{color:#d92d20}.cdt.e{background:transparent;color:var(--mut);border:1px dashed var(--line);font-weight:600}.slt{padding:0;border:0;background:none;border-radius:9px}.slt.on{background:none!important;color:inherit}.slt.on .cdt{outline:3px solid var(--sky);outline-offset:1px}.sep{width:8px}.eqf{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.deck{display:grid;gap:3px}.drow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}.dk{padding:6px 0;font-size:11px;font-weight:700;border-radius:6px;min-width:0;background:#fff;color:#111827;border:1px solid #cbd5e1}.dk.r{color:#d92d20}.dk:disabled{opacity:.25}.eqp,.eqb{background:var(--soft);border-radius:14px;padding:10px;margin-top:6px}.eqr{margin:8px 0}.eqbar{display:flex;height:10px;border-radius:9px;overflow:hidden;background:rgba(0,0,0,.12);margin-top:4px}.eqbar i{background:#38bdf8;display:block}.eqbar u{background:#94a3b8;display:block;text-decoration:none}.eqbar::after{content:"";flex:1;background:#fb923c}
+.lnk{background:none;border:0;color:var(--navy);text-decoration:underline;box-shadow:none}
 .n2o{margin:6px 0 10px;padding-left:20px}.n2o li{margin:4px 0}.n2i{font-size:16px}.n2r{display:flex;gap:6px;margin:8px 0}.n2r button{flex:1;padding:10px 4px}#pixv{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}.n2b{background:#fff;border-radius:20px;padding:18px;max-width:340px;width:100%;text-align:center}.n2b .qr{max-width:240px}
 </style>
 </head>
@@ -129,7 +130,7 @@ function render(){
   $("#fab").hidden=!GRP||!["home","agenda"].includes(tab)||!isAd;
   $("#st").textContent=db?"":"Não foi possível conectar.";
   if(tab==="live")lvStart();else lvStop();if(tab!=="album")alClose();
-  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:()=>{rProf();{const pp=prof||uid;if(pp)$("#app").insertAdjacentHTML("beforeend",statExtra(pp))}if(uid&&(!prof||prof===uid))$("#app").insertAdjacentHTML("beforeend",themeCard()+(isSA?"":instCard(true))+pushCard())},live:rLive,album:rAlbum,grp:()=>{rGrp();$("#app").insertAdjacentHTML("beforeend",seCard()+expCard())},hands:rHands,exp:rExp})[tab]();
+  ({home:rHome,rank:rRank,agenda:rPoll,game:rGame,players:rPlayers,prof:()=>{rProf();{const pp=prof||uid;if(pp)$("#app").insertAdjacentHTML("beforeend",statExtra(pp))}if(uid&&(!prof||prof===uid))$("#app").insertAdjacentHTML("beforeend",themeCard()+(isSA?"":instCard(true))+pushCard()+`<div class="card"><b>🔒 Trocar minha senha</b><div style="display:grid;gap:8px;margin-top:8px"><input type="password" id="pwn" placeholder="Nova senha (mín. 6 caracteres)" autocomplete="new-password"><button data-pwset="1">Salvar nova senha</button></div></div>`)},live:rLive,album:rAlbum,grp:()=>{rGrp();$("#app").insertAdjacentHTML("beforeend",seCard()+expCard())},hands:rHands,exp:rExp})[tab]();
   if(GRP&&!['live','grp'].includes(tab))$("#app").insertAdjacentHTML("afterbegin",gchip());
   if(!isAd){const m=$("#mkg");if(m&&m.closest(".card"))m.closest(".card").style.display="none"}
 }
@@ -772,6 +773,9 @@ document.addEventListener("click",async e=>{
     else if(t.id==="addp"){const i=$("#np"),n=i.value.trim();if(n){await db.collection("guests").add({name:n});i.value=""}}
     else if(t.id==="regme"){const n=$("#myname").value.trim(),tid=D.tid||uid;if(!n)return toast("Informe o nome.");if(tid){await db.collection((P.find(x=>x.id===tid)||{}).guest?"guests":"players").doc(tid).set({name:n,nick:$("#mynick").value.trim(),phone:$("#myphone").value.trim(),pix:$("#mypix").value.trim(),photo:(P.find(x=>x.id===tid)||{}).photo||""});toast("Dados salvos.")}}
     else if(t.id==="lgin"||t.id==="lgup"){const email=$("#lgem").value.trim(),password=$("#lgpw").value;if(!email||password.length<6)return toast("Informe e-mail e senha (mín. 6 caracteres).");const r=t.id==="lgin"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});if(r.error)return toast(r.error.message);if(!r.data.session)return toast("Conta criada. Confirme o e-mail e depois entre.");location.reload()}
+    else if(t.id==="lgfg"){const email=($("#lgem").value||"").trim();if(!email)return toast("Digite seu e-mail e toque de novo em Esqueci minha senha.");const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});toast(r.error?"Não consegui enviar agora. Tente de novo em alguns minutos.":"Enviamos um link para o seu e-mail. Abra e escolha a nova senha.")}
+    else if(t.id==="npsave"){const pw=$("#npw").value;if(pw.length<6)return toast("A senha precisa ter ao menos 6 caracteres.");const r=await sb.auth.updateUser({password:pw});if(r.error)return toast("Não consegui salvar. Peça um novo link.");toast("Senha alterada!");setTimeout(()=>{location.href=location.origin+location.pathname},900)}
+    else if(D.pwset){const pw=($("#pwn")||{}).value||"";if(pw.length<6)return toast("A senha precisa ter ao menos 6 caracteres.");const r=await sb.auth.updateUser({password:pw});if(r.error)return toast("Não consegui trocar a senha. Saia e entre de novo.");$("#pwn").value="";toast("Senha alterada!")}
     else if(t.id==="lgout"){await sb.auth.signOut();location.reload()}
     else if(t.id==="mkg"){await mkGame($("#gd").value,+$("#gb").value)}
   }catch(err){ask=null;alert("Erro ao salvar ("+((err&&(err.code||err.message))||"desconhecido")+"). Só o administrador, dono do app, pode remover jogadores e jogos.")}
@@ -797,6 +801,7 @@ document.addEventListener("change",async e=>{
 });
 
 const SB_URL="https://bxciuuaincnzdvbrguta.supabase.co",SB_KEY="sb_publishable_RLsJvzIKFvEmXeqzjCK94g_OBEv-c7b";
+const REC=/type=recovery/.test(location.hash);
 const sb=supabase.createClient(SB_URL,SB_KEY);
 function mkdb(){const T="docs",cache={},subs={},lastK={},pend={},dirty={};
  const emit=c=>{const s=subs[c];if(!s)return;const rows=Object.entries(cache[c]||{}),k=JSON.stringify(rows);if(k===lastK[c])return;lastK[c]=k;s.cb({docs:rows.map(([id,d])=>({id,data:()=>d}))})};
@@ -810,12 +815,14 @@ function mkdb(){const T="docs",cache={},subs={},lastK={},pend={},dirty={};
  return{collection:c=>({doc:id=>doc(c,id),
   async add(d){const id=Math.random().toString(36).slice(2,12)+Date.now().toString(36);await doc(c,id).set(d);return{id}},
   onSnapshot(cb,err){subs[c]={cb,err};reload(c);sb.channel("rt-"+c).on("postgres_changes",{event:"*",schema:"public",table:T,filter:"collection=eq."+Q(c)},()=>reload(c)).subscribe();setInterval(()=>reload(c),30000)}})}}
-function loginView(){$("#nav").innerHTML="";$("#fab").hidden=true;$("#app").innerHTML=`<h1 class="big">Home Game Poker ♠️</h1>${ls.get("joinc")?'<div class="bl i"><div class="bl-h"><span class="bl-i">✉️</span><div class="bl-b"><div class="bl-t">Você foi convidado para uma turma</div><div class="bl-s">Entre ou crie sua conta para participar.</div></div></div></div>':""}<div class="sub">Entre ou crie sua conta para participar.</div><div class="card" style="display:grid;gap:8px"><input type="email" id="lgem" placeholder="E-mail" autocomplete="email"><input type="password" id="lgpw" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password"><button class="pri" id="lgin">Entrar</button><button id="lgup">Criar conta</button></div>`}
+function loginView(){$("#nav").innerHTML="";$("#fab").hidden=true;$("#app").innerHTML=`<h1 class="big">Home Game Poker ♠️</h1>${ls.get("joinc")?'<div class="bl i"><div class="bl-h"><span class="bl-i">✉️</span><div class="bl-b"><div class="bl-t">Você foi convidado para uma turma</div><div class="bl-s">Entre ou crie sua conta para participar.</div></div></div></div>':""}<div class="sub">Entre ou crie sua conta para participar.</div><div class="card" style="display:grid;gap:8px"><input type="email" id="lgem" placeholder="E-mail" autocomplete="email"><input type="password" id="lgpw" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password"><button class="pri" id="lgin">Entrar</button><button id="lgup">Criar conta</button><button id="lgfg" class="lnk">Esqueci minha senha</button></div>`}
+function recoverView(){$("#nav").innerHTML="";$("#fab").hidden=true;$("#app").innerHTML=`<h1 class="big">Nova senha 🔑</h1><div class="sub">Escolha a nova senha da sua conta.</div><div class="card" style="display:grid;gap:8px"><input type="password" id="npw" placeholder="Nova senha (mín. 6 caracteres)" autocomplete="new-password"><button class="pri" id="npsave">Salvar nova senha</button></div>`}
 (async()=>{
   render();
   const jc0=new URLSearchParams(location.search).get("t");if(jc0)ls.set("joinc",jc0.trim().toUpperCase());
   const{data:{session}}=await sb.auth.getSession();
   if(!session){loginView();return}
+  if(REC){recoverView();return}
   uid=session.user.id;
   try{await loadGroups()}catch(e){GB=1}
   const jc=ls.get("joinc");
